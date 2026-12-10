@@ -29,7 +29,9 @@
 
 Явно задавать `DATABASE_URI` не обязательно: приложение читает `DATABASE_URI` → `DATABASE_URL` → `POSTGRES_URL`. При желании можно продублировать pooled URL в `DATABASE_URI` для единообразия с VPS.
 
-Используйте **pooled** connection string Neon (с `-pooler` в хосте) для serverless.
+Используйте **pooled** connection string Neon (с `-pooler` в хосте) для serverless runtime.
+
+На этапе **`vercel-build`** (`payload migrate`) приложение автоматически предпочитает **`DATABASE_URL_UNPOOLED`** / **`POSTGRES_URL_NON_POOLING`** (их выставляет Marketplace Neon). Если миграция на build падает по таймауту, добавьте в Vercel переменную `PG_CONNECT_TIMEOUT_MS=60000` (как в `.env.example`).
 
 ## 3. Обязательные переменные окружения
 

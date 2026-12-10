@@ -13,8 +13,22 @@ export function isVercelBlobStorageEnabled(): boolean {
 
 /** Postgres connection string: project convention first, then Vercel Marketplace names. */
 export function databaseUri(): string {
+  const explicit = process.env.DATABASE_URI?.trim()
+  if (explicit) return explicit
+
+  // Payload CLI sets PAYLOAD_MIGRATING during `payload migrate` (Vercel build).
+  // Neon recommends the direct / non-pooled URL for schema migrations.
+  if (process.env.PAYLOAD_MIGRATING === 'true') {
+    return (
+      process.env.DATABASE_URL_UNPOOLED?.trim() ||
+      process.env.POSTGRES_URL_NON_POOLING?.trim() ||
+      process.env.DATABASE_URL?.trim() ||
+      process.env.POSTGRES_URL?.trim() ||
+      ''
+    )
+  }
+
   return (
-    process.env.DATABASE_URI?.trim() ||
     process.env.DATABASE_URL?.trim() ||
     process.env.POSTGRES_URL?.trim() ||
     ''
@@ -51,8 +65,24 @@ export function vercelBlobStoreHostname(): string | null {
   return null
 }
 
-export function buildPostgresPoolOptions(): { connectionString: string; max?: number; idleTimeoutMillis?: number; connectionTimeoutMillis?: number; allowExitOnIdle?: boolean } {
+export function buildPostgresPoolOptions(): {
+  connectionString: string
+  max?: number
+  idleTimeoutMillis?: number
+  connectionTimeoutMillis?: number
+  allowExitOnIdle?: boolean
+} {
   const connectionString = databaseUri()
+  const migrating = process.env.PAYLOAD_MIGRATING === 'true'
+
+  if (migrating) {
+    return {
+      connectionString,
+      max: 1,
+      connectionTimeoutMillis: Number(process.env.PG_CONNECT_TIMEOUT_MS || '60000'),
+    }
+  }
+
   const serverless =
     isVercelRuntime() ||
     /--pooler|neon\.tech/i.test(connectionString) ||
