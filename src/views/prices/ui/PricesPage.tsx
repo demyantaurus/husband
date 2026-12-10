@@ -3,16 +3,13 @@ import Link from "next/link";
 import { getServices } from "@/entities/service/api/getServices";
 import { formatPriceFrom } from "@/shared/lib/format";
 import { Container } from "@/shared/ui/Container";
+import { MinVisitNote } from "@/shared/ui/MinVisitNote";
 import { LeadSection } from "@/widgets/lead-section";
 
 import styles from "./PricesPage.module.css";
 
 export async function PricesPage() {
   const services = await getServices();
-  const minPrice =
-    services.length > 0
-      ? Math.min(...services.map((service) => Number(service.priceFrom) || 0))
-      : null;
 
   return (
     <>
@@ -20,14 +17,10 @@ export async function PricesPage() {
         <Container>
           <h1>Цены</h1>
           <p>
-            Цены «от» берутся из карточек услуг в кабинете администратора и
-            совпадают с каталогом.
-            {minPrice != null && Number.isFinite(minPrice)
-              ? ` Сейчас от ${new Intl.NumberFormat("ru-BY").format(minPrice)} руб.`
-              : null}{" "}
-            Точную сумму согласуем до выезда — без скрытых доплат по ходу
-            работы.
+            Цены «от» — ориентир по виду работ. Точную сумму согласуем до
+            выезда — без скрытых доплат по ходу работы.
           </p>
+          <MinVisitNote className={styles.minNote} />
         </Container>
       </div>
       <Container className={styles.tableWrap}>

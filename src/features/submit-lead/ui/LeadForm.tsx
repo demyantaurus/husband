@@ -212,11 +212,14 @@ export function LeadForm({
         <input
           {...register('address')}
           autoComplete="street-address"
-          placeholder="Район или улица"
+          placeholder="Минск или Минский р-н, улица"
           required
           aria-required="true"
           aria-invalid={Boolean(errors.address)}
         />
+        <span className={styles.hint}>
+          Минск — от 50 руб.; район и поездка в магазин за материалами — по договорённости
+        </span>
         {errors.address ? (
           <span className={styles.fieldError}>{errors.address.message}</span>
         ) : null}

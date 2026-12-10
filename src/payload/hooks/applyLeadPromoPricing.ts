@@ -158,16 +158,22 @@ export const applyLeadPromoPricing: CollectionBeforeChangeHook = async ({
     data.discountPercent ?? originalDoc?.discountPercent ?? 0,
   )
 
+  // Always recompute money fields from the effective base price + %.
   if (data.quotedPrice === null) {
     data.discountAmount = null
     data.finalAmount = null
   } else {
     const baseRaw =
       data.quotedPrice !== undefined ? data.quotedPrice : originalDoc?.quotedPrice
-    const basePrice = Number(baseRaw)
-    if (baseRaw != null && Number.isFinite(basePrice) && basePrice >= 0) {
-      data.discountAmount = calcDiscountAmount(basePrice, discountPercent || 0)
-      data.finalAmount = calcFinalAmount(basePrice, discountPercent || 0)
+    if (baseRaw == null || baseRaw === '') {
+      data.discountAmount = null
+      data.finalAmount = null
+    } else {
+      const basePrice = Number(baseRaw)
+      if (Number.isFinite(basePrice) && basePrice >= 0) {
+        data.discountAmount = calcDiscountAmount(basePrice, discountPercent || 0)
+        data.finalAmount = calcFinalAmount(basePrice, discountPercent || 0)
+      }
     }
   }
 

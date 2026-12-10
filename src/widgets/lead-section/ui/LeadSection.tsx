@@ -19,7 +19,7 @@ type LeadSectionProps = {
 };
 
 const defaultBenefits: Benefit[] = [
-  { label: "До выезда", value: "Цена и объём согласованы" },
+  { label: "До выезда", value: "Минск от 50 руб., район — индивидуально" },
   { label: "На объекте", value: "Аккуратно в жилом доме" },
   { label: "После", value: "Проверка и гарантия на результат" },
 ];

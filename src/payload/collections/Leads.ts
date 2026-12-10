@@ -225,6 +225,9 @@ export const Leads: CollectionConfig = {
                 width: '34%',
                 step: 0.01,
                 readOnly: true,
+                components: {
+                  Field: '/payload/admin/LeadDiscountAmountField#LeadDiscountAmountField',
+                },
               },
             },
           ],

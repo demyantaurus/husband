@@ -44,7 +44,7 @@ export default function OpenGraphImage() {
           </div>
         </div>
         <div style={{ fontSize: 22, color: 'rgba(248,250,252,0.55)' }}>
-          Минск и Минский р-н · цена до старта работ
+          Минск от 50 руб. · Минский р-н — индивидуально
         </div>
       </div>
     ),

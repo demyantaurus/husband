@@ -1,0 +1,1 @@
+export { MinVisitNote } from './MinVisitNote'

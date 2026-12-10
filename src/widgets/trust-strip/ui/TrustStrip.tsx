@@ -1,4 +1,5 @@
 import { formatReviewCount } from '@/entities/review/lib/reviewStats'
+import { minVisitNoteShort } from '@/shared/config/pricing'
 import { Container } from '@/shared/ui/Container'
 
 import styles from './TrustStrip.module.css'
@@ -35,9 +36,9 @@ export function TrustStrip({ rating, reviewCount, workHours, serviceArea }: Trus
           value: `${rating.toFixed(1)} · ${formatReviewCount(reviewCount)}`,
         }
       : { label: 'Оценка', value: 'По отзывам' },
-    { label: 'Цена', value: 'Согласуем до старта' },
+    { label: 'Мин. выезд', value: minVisitNoteShort },
     { label: 'Режим', value: workHours || 'Пн–Вс 8:00–22:00' },
-    { label: 'Выезд', value: serviceArea || 'Минск и Минский р-н' },
+    { label: 'Зона', value: serviceArea || 'Минск и Минский р-н' },
   ]
 
   return (

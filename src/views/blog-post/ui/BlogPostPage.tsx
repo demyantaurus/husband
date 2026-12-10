@@ -81,7 +81,9 @@ export async function BlogPostPage({ slug }: BlogPostPageProps) {
 
             <div className={styles.actions}>
               <OpenLeadButton sourcePage={`/blog/${post.slug}`}>Оставить заявку</OpenLeadButton>
-              <span className={styles.hint}>Цена до старта · выезд по Минску</span>
+              <span className={styles.hint}>
+                Минск от 50 руб. · район и магазин — по договорённости
+              </span>
             </div>
           </div>
 

@@ -10,6 +10,7 @@ import { buildBreadcrumbSchema, buildServiceSchema } from '@/shared/lib/seo-sche
 import { AdaptiveImage } from '@/shared/ui/AdaptiveImage'
 import { Container } from '@/shared/ui/Container'
 import { JsonLd } from '@/shared/ui/JsonLd'
+import { MinVisitNote } from '@/shared/ui/MinVisitNote'
 import { RichText } from '@/shared/ui/RichText'
 import { LeadSection } from '@/widgets/lead-section'
 
@@ -93,6 +94,7 @@ export async function ServiceDetailPage({ slug }: ServiceDetailPageProps) {
             <h1>{service.title}</h1>
             <p className={styles.short}>{service.shortDescription}</p>
             <p className={styles.price}>{formatPriceFrom(service.priceFrom)}</p>
+            <MinVisitNote className={styles.minNote} />
             {service.duration ? <p className={styles.meta}>Срок: {service.duration}</p> : null}
             <OpenLeadButton
               serviceId={String(service.id)}

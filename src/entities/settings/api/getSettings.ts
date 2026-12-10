@@ -9,7 +9,8 @@ const defaultSiteSettings = {
   email: "info@masterna-chas.by",
   address: null as string | null,
   workHours: "Пн–Вс 8:00–22:00",
-  serviceArea: "Минск и Минский р-н. Уточняйте при заявке.",
+  serviceArea:
+    "Минск и Минский р-н. Минимальная стоимость выезда по г. Минску — 50 руб., по Минскому району уточняйте индивидуально. Также при необходимости оговаривается поездка в магазин за материалами.",
   legalName: null as string | null,
   inn: null as string | null,
   nailPromo: {
@@ -29,7 +30,7 @@ const defaultSeo = {
 export const defaultHome = {
   topBar: {
     badge: "Сегодня",
-    promo: "Мастер на дом · цена до старта работ",
+    promo: "Минск от 50 руб. · Минский р-н — индивидуально",
     cta: "Оставить заявку",
   },
   hero: {
@@ -40,10 +41,10 @@ export const defaultHome = {
     primaryCta: "Оставить заявку",
     secondaryCta: "Смотреть услуги",
     trustItems: [
+      { text: "Минск — выезд от 50 руб." },
       { text: "Цена до старта работ" },
       { text: "Гарантия на результат" },
       { text: "Несколько задач за один выезд" },
-      { text: "Аккуратно в жилом доме" },
     ],
   },
   services: {
@@ -86,7 +87,7 @@ export const defaultHome = {
     lead: "Перезвоним, уточним задачу и предложим окно выезда.",
     asideTitle: "Как работаем",
     benefits: [
-      { label: "До выезда", value: "Цена и объём согласованы" },
+      { label: "До выезда", value: "Минск от 50 руб., район — индивидуально" },
       { label: "На объекте", value: "Аккуратно в жилом доме" },
       { label: "После", value: "Проверка и гарантия на результат" },
     ],
