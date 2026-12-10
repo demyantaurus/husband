@@ -343,7 +343,7 @@
   .hammer {
     width: min(10.5rem, 54vw);
     align-self: flex-start;
-    margin-top: 2.35rem;
+    margin-top: calc(2.35rem + 10px);
   }
 
   .actions {
