@@ -198,8 +198,11 @@ export const persistLeadTelegramAfterOperation: CollectionAfterOperationHook<'le
   } catch (error) {
     req.payload.logger.error({ err: error, msg: 'Failed to persist lead Telegram status' })
   } finally {
-    const { [TELEGRAM_PERSIST_KEY]: _, ...rest } = req.context ?? {}
-    req.context = rest
+    if (req.context?.[TELEGRAM_PERSIST_KEY]) {
+      const next = { ...req.context }
+      delete next[TELEGRAM_PERSIST_KEY]
+      req.context = next
+    }
   }
 
   return result
