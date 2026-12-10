@@ -104,10 +104,11 @@ export async function HomePage() {
         serviceArea={settings.serviceArea}
       />
       <ServicesGrid
-        services={services.slice(0, 6).map(mapServiceCard)}
+        services={services.map(mapServiceCard)}
         title={pickHomeText(home.services?.title, defaultHome.services.title)}
         lead={pickHomeText(home.services?.lead, defaultHome.services.lead)}
-        showAllLink={services.length > 6}
+        showAllLink={services.length > 0}
+        mobileInitialVisible={6}
       />
       <HowItWorks
         title={pickHomeText(home.how?.title, defaultHome.how.title)}

@@ -59,21 +59,36 @@ async function main() {
   const topBar = (home as { topBar?: { promo?: string | null } }).topBar
   const hero = (
     home as {
-      hero?: { trustItems?: Array<{ text?: string | null }> | null }
+      hero?: {
+        trustItems?: Array<{ id?: string | null; text?: string | null }> | null
+      }
     }
   ).hero
   const lead = (
     home as {
-      lead?: { benefits?: Array<{ label?: string | null; value?: string | null }> | null }
+      lead?: {
+        benefits?: Array<{
+          id?: string | null
+          label?: string | null
+          value?: string | null
+        }> | null
+      }
     }
   ).lead
 
-  const trustItems = [...(hero?.trustItems || [])]
+  const trustItems = (hero?.trustItems || []).map((item) => ({
+    ...(item.id != null ? { id: item.id } : {}),
+    text: item.text ?? undefined,
+  }))
   if (!trustItems.some((item) => String(item.text || '').includes('50'))) {
     trustItems.unshift({ text: 'Минск — выезд от 50 руб.' })
   }
 
-  const benefits = [...(lead?.benefits || [])]
+  const benefits = (lead?.benefits || []).map((item) => ({
+    ...(item.id != null ? { id: item.id } : {}),
+    label: item.label ?? undefined,
+    value: item.value ?? undefined,
+  }))
   const beforeIdx = benefits.findIndex((item) => item.label === 'До выезда')
   if (beforeIdx >= 0) {
     benefits[beforeIdx] = {
