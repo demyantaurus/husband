@@ -329,8 +329,8 @@ export function HammerNail({
       {interactive && hits === 0 && !swinging && !claiming ? (
         <span className={styles.hint} aria-hidden="true">
           <span className={styles.hintBubble}>
-            <span className={styles.hintSpark} />
-            Выбей скидку
+            <span className={styles.hintSpark} aria-hidden="true" />
+            <span className={styles.hintLabel}>Выбей скидку</span>
           </span>
           <span className={styles.hintTail} />
         </span>
