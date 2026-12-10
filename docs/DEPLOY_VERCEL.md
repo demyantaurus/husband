@@ -18,7 +18,7 @@
 1. [vercel.com](https://vercel.com) → **Add New** → **Project** → импорт Git-репозитория.
 2. Framework: **Next.js** (определяется автоматически).
 3. Node.js: **22.x** (см. `engines` в `package.json`).
-4. Build Command: по умолчанию используется скрипт **`vercel-build`** (`payload migrate && next build`), если он есть в `package.json`.
+4. Build Command: **`vercel-build`** (`scripts/vercel-build.mjs`) — пытается `payload migrate`, затем `next build`.
 
 ## 2. Хранилище в Vercel (Storage)
 
@@ -32,6 +32,13 @@
 Используйте **pooled** connection string Neon (с `-pooler` в хосте) для serverless runtime.
 
 На этапе **`vercel-build`** (`payload migrate`) приложение автоматически предпочитает **`DATABASE_URL_UNPOOLED`** / **`POSTGRES_URL_NON_POOLING`** (их выставляет Marketplace Neon). Если миграция на build падает по таймауту, добавьте в Vercel переменную `PG_CONNECT_TIMEOUT_MS=60000` (как в `.env.example`).
+
+**Если Vercel build не достучится до Neon** (частая ошибка `timeout exceeded when trying to connect`):
+
+1. Один раз с локальной машины: `DATABASE_URL="…neon…" PAYLOAD_SECRET=… npm run migrate`
+2. В Vercel можно оставить deploy без migrate на build (скрипт продолжит `next build` и напишет предупреждение в лог)
+3. Чтобы build **падал** без успешной миграции: `REQUIRE_PAYLOAD_MIGRATE_ON_BUILD=1`
+4. Чтобы **не вызывать** migrate на build: `SKIP_PAYLOAD_MIGRATE_ON_BUILD=1`
 
 ## 3. Обязательные переменные окружения
 

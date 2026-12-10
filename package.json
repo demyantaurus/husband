@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "vercel-build": "payload migrate && npm run build",
+    "vercel-build": "node scripts/vercel-build.mjs",
     "migrate": "payload migrate",
     "migrate:status": "payload migrate:status",
     "media:upload-blob": "tsx scripts/upload-media-to-blob.ts",
