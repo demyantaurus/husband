@@ -49,6 +49,9 @@ if (blobHost) {
 }
 
 const nextConfig: NextConfig = {
+  experimental: {
+    agentUpgrade: 'security',
+  },
   output: 'standalone',
   env: {
     NEXT_PUBLIC_SITE_URL: siteUrl,
