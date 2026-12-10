@@ -1,0 +1,407 @@
+.wrap {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.root {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  /* Large hit target */
+  padding: 1.5rem 1rem 1rem 2.5rem;
+  min-width: 7rem;
+  min-height: 6rem;
+  border: 0;
+  background: transparent;
+  line-height: 0;
+  border-radius: 0.75rem;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.clickable {
+  cursor: pointer;
+}
+
+.clickable:hover {
+  background: color-mix(in srgb, #fee600 12%, transparent);
+}
+
+.clickable:focus-visible {
+  outline: 2px solid var(--color-accent, #fee600);
+  outline-offset: 3px;
+}
+
+.done {
+  cursor: default;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+  pointer-events: none;
+}
+
+.board {
+  pointer-events: none;
+}
+
+.hammer {
+  /* Angle comes from JS (--hammer-angle): 0° → 90° after each hit */
+  transform-origin: 48px 76px;
+  transform: translate(-20px, -30px) rotate(var(--hammer-angle, 0deg));
+  transition: transform 0.32s cubic-bezier(0.33, 0.05, 0.2, 1);
+}
+
+.hammerSwing {
+  /* Peak of the strike uses a slightly snappier easing */
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.nail {
+  transform-origin: 50px 20px;
+  transition: transform 0.28s ease-out;
+}
+
+/* Floating cue above the hammer – only before the first strike */
+.hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 0.15rem);
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  pointer-events: none;
+  z-index: 2;
+  animation: hintFloat 2.4s ease-in-out infinite;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
+}
+
+.hintBubble {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.75rem 0.42rem;
+  border-radius: 999px;
+  background: #fee600;
+  color: #17222a;
+  font-family: var(--font-display);
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow:
+    0 0 0 2px color-mix(in srgb, #17222a 12%, transparent),
+    inset 0 1px 0 color-mix(in srgb, #fff 55%, transparent);
+}
+
+.hintSpark {
+  width: 0.45rem;
+  height: 0.45rem;
+  flex-shrink: 0;
+  background: #17222a;
+  clip-path: polygon(
+    50% 0%,
+    61% 35%,
+    98% 35%,
+    68% 57%,
+    79% 91%,
+    50% 70%,
+    21% 91%,
+    32% 57%,
+    2% 35%,
+    39% 35%
+  );
+  animation: sparkTwinkle 1.2s ease-in-out infinite;
+}
+
+.hintTail {
+  width: 0.7rem;
+  height: 0.45rem;
+  margin-top: -1px;
+  background: #fee600;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+@keyframes hintFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-0.4rem);
+  }
+}
+
+@keyframes sparkTwinkle {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.85) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15) rotate(18deg);
+  }
+}
+
+/* Fixed toast at top – modern reward card */
+.toast {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1200;
+  display: flex;
+  justify-content: center;
+  padding: max(0.85rem, env(safe-area-inset-top)) 1rem 0;
+  pointer-events: none;
+  animation: toastIn 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.toastInner {
+  position: relative;
+  pointer-events: auto;
+  width: min(24rem, 100%);
+  padding: 1.15rem 1.2rem 1.2rem;
+  border-radius: 1rem;
+  color: #f8fafc;
+  background: linear-gradient(
+    165deg,
+    color-mix(in srgb, #1e2c36 92%, #fee600) 0%,
+    #141c22 55%,
+    #10171c 100%
+  );
+  border: 1px solid color-mix(in srgb, #fee600 28%, transparent);
+  box-shadow:
+    0 18px 50px rgba(0, 0, 0, 0.45),
+    0 0 0 1px color-mix(in srgb, #fff 4%, transparent) inset,
+    0 1px 0 color-mix(in srgb, #fee600 18%, transparent) inset;
+  overflow: hidden;
+}
+
+.toastInner::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, #fee600, #fff176 45%, transparent);
+}
+
+.toastClose {
+  position: absolute;
+  top: 0.55rem;
+  right: 0.55rem;
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, #fff 8%, transparent);
+  color: color-mix(in srgb, #f8fafc 75%, transparent);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.toastClose:hover {
+  background: color-mix(in srgb, #fee600 22%, transparent);
+  color: #fee600;
+}
+
+.toastClose:focus-visible {
+  outline: 2px solid #fee600;
+  outline-offset: 2px;
+}
+
+.toastTop {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding-right: 1.75rem;
+  margin-bottom: 0.95rem;
+}
+
+.toastIcon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 999px;
+  background: #fee600;
+  color: #17222a;
+  font-size: 1.05rem;
+  font-weight: 800;
+  box-shadow: 0 6px 16px color-mix(in srgb, #fee600 35%, transparent);
+}
+
+.toastCopy {
+  min-width: 0;
+  flex: 1 1 auto;
+  padding-top: 0.1rem;
+}
+
+.discountBadge {
+  flex: 0 0 auto;
+  margin-top: 0.15rem;
+  padding: 0.28rem 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, #fee600 16%, transparent);
+  border: 1px solid color-mix(in srgb, #fee600 40%, transparent);
+  color: #fee600;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(-1rem) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.promoTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+  color: #fff;
+  line-height: 1.15;
+}
+
+.promoLead {
+  margin: 0.3rem 0 0;
+  font-size: 0.84rem;
+  line-height: 1.35;
+  color: color-mix(in srgb, #f8fafc 68%, transparent);
+}
+
+.codeRow {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.45rem 0.45rem 0.45rem 0.85rem;
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, #000 28%, transparent);
+  border: 1px solid color-mix(in srgb, #fff 8%, transparent);
+}
+
+.codeValue {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 4vw, 1.55rem);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #fee600;
+  line-height: 1.1;
+}
+
+.copyBtn {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0.55rem 0.85rem;
+  border: 0;
+  border-radius: 0.55rem;
+  background: #fee600;
+  color: #17222a;
+  font-family: var(--font-body, system-ui, sans-serif);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    transform 0.15s ease;
+}
+
+.copyBtn:hover {
+  background: #fff176;
+}
+
+.copyBtn:active {
+  transform: translateY(1px);
+}
+
+.copyBtn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.claiming,
+.error {
+  margin: 0.25rem 0 0;
+  font-size: 0.75rem;
+  max-width: 12rem;
+}
+
+.claiming {
+  color: color-mix(in srgb, #f8fafc 80%, transparent);
+}
+
+.error {
+  color: #fecaca;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 640px) {
+  .hintBubble {
+    font-size: 0.74rem;
+    padding: 0.35rem 0.65rem 0.38rem;
+  }
+
+  .toast {
+    padding-top: max(0.75rem, env(safe-area-inset-top));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hammerSwing,
+  .hint,
+  .hintSpark,
+  .toast {
+    animation: none;
+  }
+
+  .hammer,
+  .nail {
+    transition: none;
+  }
+}

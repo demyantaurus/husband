@@ -1,0 +1,76 @@
+.root {
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-accent) 10%, transparent),
+      transparent 28%
+    ),
+    var(--color-ink);
+  color: #f8fafc;
+  padding-block: 1.15rem;
+  border-block: 3px solid var(--color-accent);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.95rem;
+}
+
+@media (min-width: 768px) {
+  .list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+}
+
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.85rem;
+  background: color-mix(in srgb, #fff 5%, transparent);
+}
+
+.mark {
+  display: inline-grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  margin-top: 0.1rem;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-ink);
+  flex-shrink: 0;
+}
+
+.mark svg {
+  display: block;
+}
+
+.copy {
+  min-width: 0;
+}
+
+.label {
+  display: block;
+  color: var(--color-accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 0.2rem;
+}
+
+.item strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #fff;
+  max-width: 20ch;
+}

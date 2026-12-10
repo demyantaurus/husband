@@ -1,0 +1,135 @@
+.root {
+  position: relative;
+  z-index: 45;
+  font-size: var(--text-caption);
+  border-bottom: 1px solid var(--color-line);
+  animation: announce-in 360ms var(--ease-out) both;
+}
+
+.root[data-tone='promo'] {
+  background: color-mix(in srgb, var(--color-accent) 18%, var(--color-bg-elevated));
+  color: var(--color-ink);
+}
+
+.root[data-tone='info'] {
+  background: var(--color-nav);
+  color: #f8fafc;
+  border-bottom-color: transparent;
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.65rem;
+  padding-block: 0.45rem;
+}
+
+.message {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.65rem;
+  min-width: 0;
+  margin: 0;
+  line-height: 1.35;
+}
+
+.badge {
+  flex-shrink: 0;
+  padding: 0.16rem 0.5rem;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.7rem;
+  letter-spacing: 0.02em;
+}
+
+.root[data-tone='promo'] .badge {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+.root[data-tone='info'] .badge {
+  background: color-mix(in srgb, var(--color-accent) 88%, white);
+  color: var(--color-accent-ink);
+}
+
+.text {
+  min-width: 0;
+  color: inherit;
+}
+
+.root[data-tone='promo'] .text {
+  color: color-mix(in srgb, var(--color-ink) 88%, transparent);
+}
+
+.link {
+  flex-shrink: 0;
+  font-weight: 700;
+  text-underline-offset: 0.18em;
+}
+
+.root[data-tone='promo'] .link {
+  color: var(--color-link);
+}
+
+.root[data-tone='promo'] .link:hover {
+  color: var(--color-link-hover);
+}
+
+.root[data-tone='info'] .link {
+  color: color-mix(in srgb, var(--color-accent) 90%, white);
+}
+
+.close {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  font-size: 1.45rem;
+  line-height: 1;
+  cursor: pointer;
+  color: inherit;
+  opacity: 0.65;
+  transition:
+    opacity var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+}
+
+.close:hover {
+  opacity: 1;
+}
+
+.root[data-tone='promo'] .close:hover {
+  background: rgba(23, 34, 42, 0.06);
+}
+
+.root[data-tone='info'] .close:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+@keyframes announce-in {
+  from {
+    opacity: 0;
+    transform: translateY(-0.4rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    animation: none;
+  }
+}

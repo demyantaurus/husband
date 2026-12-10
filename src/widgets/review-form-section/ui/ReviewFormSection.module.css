@@ -1,0 +1,13 @@
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem 1.25rem;
+}
+
+.note {
+  max-width: 28rem;
+  color: var(--color-ink-muted);
+  font-size: var(--text-caption);
+  line-height: 1.45;
+}

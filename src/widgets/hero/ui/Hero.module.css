@@ -1,0 +1,343 @@
+.root {
+  --hero-ink: #f8fafc;
+  --hero-ink-soft: color-mix(in srgb, #f8fafc 78%, transparent);
+  --hero-line: color-mix(in srgb, #fff 22%, transparent);
+
+  position: relative;
+  isolation: isolate;
+  min-height: min(88dvh, 48rem);
+  display: grid;
+  align-items: end;
+  overflow: hidden;
+  color: var(--hero-ink);
+}
+
+.banner {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #1a2630;
+  transform-origin: 60% 40%;
+  animation: hero-media-in 1.15s var(--ease-out) both;
+}
+
+@keyframes hero-media-in {
+  from {
+    transform: scale(1.04);
+    filter: saturate(0.85);
+  }
+  to {
+    transform: scale(1);
+    filter: saturate(1);
+  }
+}
+
+.bannerImage {
+  object-fit: cover;
+  object-position: 62% 28%;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      100deg,
+      rgba(15, 22, 28, 0.94) 0%,
+      rgba(15, 22, 28, 0.82) 34%,
+      rgba(15, 22, 28, 0.42) 58%,
+      rgba(15, 22, 28, 0.12) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(15, 22, 28, 0.35) 0%,
+      transparent 28%,
+      transparent 62%,
+      rgba(15, 22, 28, 0.55) 100%
+    );
+  animation: hero-scrim-in 0.9s var(--ease-out) both;
+}
+
+.scrim::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 4.5rem;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in srgb, var(--color-bg, #f4f7fa) 88%, transparent)
+  );
+  pointer-events: none;
+}
+
+@keyframes hero-scrim-in {
+  from {
+    opacity: 0.65;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.content {
+  /* width from Container (page-pad) — do not force 100% or side inset disappears */
+  padding-block: clamp(4rem, 12vw, 7rem) clamp(3.25rem, 9vw, 5.25rem);
+}
+
+.panel {
+  max-width: 40rem;
+  animation: rise 0.7s var(--ease-out) 0.1s both;
+}
+
+.brandRow {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.1rem;
+  margin: 0 0 1.15rem;
+  padding-top: 2.35rem; /* room for floating «Выбей скидку» */
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+.brand {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.85rem, 4.2vw, 2.65rem);
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+  color: var(--color-accent);
+  text-shadow: 0 2px 24px rgba(254, 230, 0, 0.18);
+  white-space: nowrap;
+}
+
+.hammer {
+  flex: 0 0 auto;
+  width: 11.5rem;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35));
+}
+
+@media (min-width: 640px) {
+  .hammer {
+    width: 13.75rem;
+  }
+}
+
+.title {
+  margin: 0 0 0.85rem;
+  max-width: 20ch;
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 4.4vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+  color: #fff;
+  text-wrap: balance;
+}
+
+.lead {
+  margin: 0 0 1.25rem;
+  max-width: 34ch;
+  color: var(--hero-ink-soft);
+  font-size: clamp(1.02rem, 1.6vw, 1.14rem);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.ratingLine {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.55rem;
+  margin: 0 0 1.45rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--hero-line);
+  border-radius: 999px;
+  background: color-mix(in srgb, #0f161c 45%, transparent);
+  backdrop-filter: blur(8px);
+  color: var(--hero-ink-soft);
+  font-size: var(--text-caption);
+}
+
+.ratingLine strong {
+  color: #fff;
+  font-weight: 800;
+}
+
+.stars {
+  color: var(--color-accent);
+  letter-spacing: 0.08em;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.trust {
+  list-style: none;
+  margin: 0 0 1.85rem;
+  padding: 0;
+  display: grid;
+  gap: 0.65rem 1.5rem;
+}
+
+@media (min-width: 560px) {
+  .trust {
+    grid-template-columns: 1fr 1fr;
+    max-width: 34rem;
+  }
+}
+
+.trust li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  color: #fff;
+  font-size: 0.98rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.35;
+}
+
+.check {
+  display: inline-grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  margin-top: 0.05rem;
+  border-radius: 0.35rem;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-size: 0.78rem;
+  font-weight: 900;
+  line-height: 1;
+  flex-shrink: 0;
+  box-shadow: 0 4px 10px rgba(254, 230, 0, 0.28);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  align-items: stretch;
+}
+
+.actions :global(button) {
+  min-height: 3.15rem;
+  padding-inline: 1.35rem;
+  font-size: 1rem;
+  box-shadow:
+    0 10px 28px rgba(254, 230, 0, 0.32),
+    0 2px 0 color-mix(in srgb, #fff 35%, var(--color-accent));
+}
+
+.call {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.05rem;
+  min-height: 3.15rem;
+  padding: 0.55rem 1.2rem;
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, #fff 38%, transparent);
+  background: color-mix(in srgb, #0f161c 38%, transparent);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  text-decoration: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.callLabel {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.95rem;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+
+.callPhone {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--hero-ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.call:hover {
+  background: #fff;
+  border-color: #fff;
+  color: var(--color-ink);
+  transform: translateY(-1px);
+}
+
+.call:hover .callPhone {
+  color: color-mix(in srgb, var(--color-ink) 70%, transparent);
+}
+
+.callSecondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.15rem;
+  padding: 0.7rem 1.2rem;
+  border-radius: var(--radius-md);
+  border: 1px solid color-mix(in srgb, #fff 38%, transparent);
+  background: color-mix(in srgb, #0f161c 38%, transparent);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.95rem;
+}
+
+.callSecondary:hover {
+  background: #fff;
+  color: var(--color-ink);
+  border-color: #fff;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.65rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner,
+  .scrim,
+  .panel,
+  .call {
+    animation: none;
+    transition: none;
+  }
+
+  .call:hover,
+  .actions :global(button):hover {
+    transform: none;
+  }
+}
+
+@media (max-width: 479px) {
+  .brand {
+    white-space: normal;
+  }
+
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .actions :global(button),
+  .call,
+  .callSecondary {
+    width: 100%;
+  }
+}

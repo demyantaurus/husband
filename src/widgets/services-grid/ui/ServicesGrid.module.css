@@ -1,0 +1,223 @@
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1.15rem;
+}
+
+@media (min-width: 640px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+  }
+}
+
+.item {
+  height: 100%;
+  list-style: none;
+}
+
+.card {
+  --card-pad: 1.05rem 1.15rem 1.15rem;
+
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  text-decoration: none;
+  color: inherit;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow 0.35s var(--ease-out),
+    transform 0.35s var(--ease-out);
+}
+
+.card:hover {
+  border-color: color-mix(in srgb, var(--color-ink) 18%, var(--color-line));
+  box-shadow: var(--shadow-elevated);
+  transform: translateY(-3px);
+}
+
+.card:hover .mediaImg {
+  transform: scale(1.045);
+}
+
+.card:hover .more {
+  color: var(--color-accent-ink);
+  background: var(--color-accent);
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.media {
+  position: relative;
+  aspect-ratio: 16 / 11;
+  background: #d9e2ea;
+  overflow: hidden;
+}
+
+.media::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 42%;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in srgb, var(--color-ink) 28%, transparent)
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+.mediaImg {
+  width: 100%;
+  height: 100%;
+  transition: transform 0.45s var(--ease-out);
+  will-change: transform;
+}
+
+.mediaImg :global(img),
+.mediaImg :global(div) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: var(--card-pad);
+  flex: 1;
+}
+
+.category {
+  display: inline-flex;
+  align-self: start;
+  margin: 0;
+  padding: 0.2rem 0.5rem;
+  border-radius: 0.35rem;
+  background: color-mix(in srgb, var(--color-bg) 88%, var(--color-ink));
+  color: var(--color-ink-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.2;
+}
+
+.body h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--color-ink);
+}
+
+.desc {
+  margin: 0 0 0.35rem;
+  color: color-mix(in srgb, var(--color-ink-muted) 92%, var(--color-ink));
+  font-size: 0.92rem;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.footer {
+  margin-top: auto;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--color-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.price {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.02rem;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+  line-height: 1.1;
+}
+
+.priceEm {
+  display: inline-block;
+  padding: 0.15rem 0;
+  border-bottom: 3px solid var(--color-accent);
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-bg) 70%, transparent);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.empty,
+.all {
+  color: var(--color-ink-muted);
+}
+
+.all {
+  margin-top: 1.35rem;
+}
+
+.all a {
+  color: var(--color-link);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.all a:hover {
+  text-decoration: underline;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .mediaImg,
+  .more {
+    transition: none;
+    will-change: auto;
+  }
+
+  .card:hover {
+    transform: none;
+  }
+
+  .card:hover .mediaImg {
+    transform: none;
+  }
+}

@@ -1,0 +1,48 @@
+import { withPayload } from '@payloadcms/next/withPayload'
+import type { NextConfig } from 'next'
+
+function siteHostname(): string | null {
+  const raw = process.env.NEXT_PUBLIC_SITE_URL
+  if (!raw) return null
+  try {
+    return new URL(raw).hostname
+  } catch {
+    return null
+  }
+}
+
+const hostname = siteHostname()
+
+const remotePatterns: NonNullable<NextConfig['images']>['remotePatterns'] = [
+  {
+    protocol: 'http',
+    hostname: 'localhost',
+    pathname: '/**',
+  },
+  {
+    protocol: 'http',
+    hostname: '127.0.0.1',
+    pathname: '/**',
+  },
+]
+
+if (hostname && hostname !== 'localhost' && hostname !== '127.0.0.1') {
+  remotePatterns.push({
+    protocol: 'https',
+    hostname,
+    pathname: '/**',
+  })
+}
+
+const nextConfig: NextConfig = {
+  output: 'standalone',
+  images: {
+    formats: ['image/avif', 'image/webp'],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
+    // Do not use hostname wildcards — opens Image Optimizer to DoS.
+    remotePatterns,
+  },
+}
+
+export default withPayload(nextConfig)

@@ -1,0 +1,229 @@
+.root {
+  position: relative;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.row {
+  display: grid;
+  gap: 0.9rem;
+}
+
+@media (min-width: 640px) {
+  .row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.field {
+  position: relative;
+  display: grid;
+  gap: 0.4rem;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--color-ink-muted);
+}
+
+.field input:not([type='radio']):not([type='checkbox']),
+.field textarea,
+.field select {
+  width: 100%;
+  min-height: 3rem;
+  border: 1.5px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-bg) 55%, var(--color-bg-elevated));
+  color: var(--color-ink);
+  padding: 0.8rem 0.95rem;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 500;
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.field textarea {
+  min-height: 6.5rem;
+  resize: vertical;
+  line-height: 1.45;
+}
+
+.field input:not([type='radio']):not([type='checkbox']):hover,
+.field textarea:hover,
+.field select:hover {
+  border-color: color-mix(in srgb, var(--color-ink) 22%, var(--color-line));
+}
+
+.field input:not([type='radio']):not([type='checkbox']):focus,
+.field textarea:focus,
+.field select:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  background: var(--color-bg-elevated);
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--color-accent) 42%, transparent),
+    0 1px 2px rgba(23, 34, 42, 0.04);
+}
+
+.ratingField {
+  position: relative;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.ratingTitle {
+  font-size: var(--text-caption);
+  color: var(--color-ink-muted);
+}
+
+.rating {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.ratingLabel {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  min-width: 3.1rem;
+  min-height: 2.85rem;
+  padding: 0.35rem 0.65rem;
+  border: 1.5px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-ink-muted);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.ratingLabel:hover {
+  border-color: color-mix(in srgb, var(--color-star) 55%, var(--color-line));
+  color: var(--color-ink);
+}
+
+.ratingLabel[data-selected] {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-ink);
+  box-shadow: 0 6px 14px rgba(254, 230, 0, 0.28);
+}
+
+.ratingLabel:has(input:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+.ratingValue {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.ratingStar {
+  color: var(--color-star);
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.ratingLabel[data-selected] .ratingStar {
+  color: var(--color-accent-ink);
+}
+
+.ratingLabel input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ratingLabel {
+    transition: none;
+  }
+}
+
+.submit {
+  justify-self: start;
+}
+
+.fieldError {
+  position: absolute;
+  top: calc(100% + 0.15rem);
+  left: 0;
+  right: 0;
+  z-index: 2;
+  margin: 0;
+  color: var(--color-danger);
+  font-size: 0.8rem;
+  line-height: 1.25;
+  pointer-events: none;
+}
+
+.field input[aria-invalid='true'],
+.field textarea[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.hint {
+  color: var(--color-ink-muted);
+  font-size: var(--text-caption);
+}
+
+.error {
+  color: var(--color-danger);
+  font-size: var(--text-caption);
+}
+
+.success {
+  padding: 1.25rem;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-success) 12%, var(--color-bg-elevated));
+  border: 1px solid color-mix(in srgb, var(--color-success) 35%, transparent);
+}
+
+.successTitle {
+  font-family: var(--font-display);
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+  color: var(--color-success);
+}
+
+.honeypot {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}

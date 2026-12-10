@@ -1,0 +1,125 @@
+import { getPayloadClient } from "@/shared/api/payload";
+import { siteConfig } from "@/shared/config/site";
+
+const defaultSiteSettings = {
+  phone: "+375 (29) 000-00-00",
+  phoneHref: "+375290000000",
+  whatsapp: null as string | null,
+  telegram: null as string | null,
+  email: "info@masterna-chas.by",
+  address: null as string | null,
+  workHours: "Пн–Вс 8:00–22:00",
+  serviceArea: "Минск и Минский р-н. Уточняйте при заявке.",
+  legalName: null as string | null,
+  inn: null as string | null,
+  nailPromo: {
+    enabled: true,
+    discountPercent: 10,
+    hitsRequired: 5,
+  },
+};
+
+const defaultSeo = {
+  titleTemplate: `%s – ${siteConfig.name}`,
+  defaultDescription: siteConfig.description,
+  keywords: siteConfig.seoAliases.join(", "),
+  ogImage: null as null,
+};
+
+export const defaultHome = {
+  topBar: {
+    badge: "Сегодня",
+    promo: "Мастер на дом · цена до старта работ",
+    cta: "Оставить заявку",
+  },
+  hero: {
+    brand: siteConfig.name,
+    title: "Мастер на дом – когда дома что-то сломалось",
+    lead: "Опишите задачу. Уточним объём, согласуем цену до старта и приедем в удобное окно.",
+    image: null as null,
+    primaryCta: "Оставить заявку",
+    secondaryCta: "Смотреть услуги",
+    trustItems: [
+      { text: "Цена до старта работ" },
+      { text: "Гарантия на результат" },
+      { text: "Несколько задач за один выезд" },
+      { text: "Аккуратно в жилом доме" },
+    ],
+  },
+  services: {
+    title: "Что починим на выезде",
+    lead: "Выберите задачу или опишите проблему в заявке – подскажем, что нужно для работы.",
+  },
+  how: {
+    title: "Как проходит выезд",
+    lead: "Короткий понятный процесс без сюрпризов по цене.",
+    steps: [
+      {
+        title: "Заявка",
+        text: "Оставьте телефон или опишите задачу на сайте.",
+      },
+      {
+        title: "Уточнение",
+        text: "Согласуем объём, материалы и цену до старта.",
+      },
+      { title: "Выезд", text: "Мастер приедет в согласованное окно." },
+      {
+        title: "Результат",
+        text: "Сделаем работу, проверим и уберём за собой.",
+      },
+    ],
+  },
+  reviews: {
+    title: "Отзывы",
+    lead: "Что говорят клиенты, когда мастер уже уехал.",
+  },
+  reviewForm: {
+    title: "Оставить отзыв",
+    lead: "Расскажите, как прошёл выезд. Опубликуем после проверки.",
+  },
+  faq: {
+    title: "Частые вопросы",
+    lead: "Цена, сроки выезда и гарантия – коротко.",
+  },
+  lead: {
+    title: "Вызвать мастера",
+    lead: "Перезвоним, уточним задачу и предложим окно выезда.",
+    asideTitle: "Как работаем",
+    benefits: [
+      { label: "До выезда", value: "Цена и объём согласованы" },
+      { label: "На объекте", value: "Аккуратно в жилом доме" },
+      { label: "После", value: "Проверка и гарантия на результат" },
+    ],
+  },
+  about: {
+    title: "Надёжный мастер без лишней суеты",
+    text: "Берём бытовые задачи под ключ: от протечки и розетки до сборки шкафа.",
+  },
+};
+
+export async function getSiteSettings() {
+  try {
+    const payload = await getPayloadClient();
+    return await payload.findGlobal({ slug: "site-settings" });
+  } catch {
+    return defaultSiteSettings;
+  }
+}
+
+export async function getSeoDefaults() {
+  try {
+    const payload = await getPayloadClient();
+    return await payload.findGlobal({ slug: "seo-defaults" });
+  } catch {
+    return defaultSeo;
+  }
+}
+
+export async function getHomeContent() {
+  try {
+    const payload = await getPayloadClient();
+    return await payload.findGlobal({ slug: "home-content", depth: 2 });
+  } catch {
+    return defaultHome;
+  }
+}

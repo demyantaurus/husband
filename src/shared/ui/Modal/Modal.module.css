@@ -1,0 +1,129 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 1rem;
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  background: rgba(26, 28, 30, 0.55);
+  animation: backdrop-in 220ms var(--ease-out) both;
+}
+
+@media (min-width: 640px) {
+  .backdrop {
+    align-items: center;
+  }
+}
+
+.dialog {
+  width: min(100%, 34rem);
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  background: var(--color-bg-elevated);
+  border: 1px solid color-mix(in srgb, var(--color-line) 80%, transparent);
+  border-radius: calc(var(--radius-lg) + 2px);
+  padding: 1.35rem 1.35rem 1.6rem;
+  box-shadow: var(--shadow-elevated);
+  animation: dialog-in 320ms var(--ease-out) both;
+  transform-origin: center bottom;
+}
+
+.backdrop[data-exiting] {
+  animation: backdrop-out 200ms var(--ease-out) forwards;
+}
+
+.dialog[data-exiting] {
+  animation: dialog-out 220ms var(--ease-out) forwards;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.head h2 {
+  font-size: 1.25rem;
+}
+
+.close {
+  border: 0;
+  background: transparent;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--color-ink-muted);
+}
+
+.lead {
+  color: var(--color-ink-muted);
+  margin-bottom: 1rem;
+  font-size: var(--text-caption);
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dialog-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(0.65rem) scale(0.99);
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes backdrop-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .dialog {
+    animation: none;
+  }
+
+  .backdrop[data-exiting],
+  .dialog[data-exiting] {
+    animation: none;
+    opacity: 0;
+  }
+
+  .dialog[data-exiting] {
+    display: none;
+  }
+}

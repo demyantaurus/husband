@@ -1,0 +1,36 @@
+.intro {
+  padding-block: clamp(2.5rem, 6vw, 4rem) 1rem;
+}
+
+.intro h1 {
+  font-size: var(--text-h1);
+  margin-bottom: 0.75rem;
+}
+
+.lead {
+  color: var(--color-ink-muted);
+  max-width: 42rem;
+  margin-bottom: 2rem;
+}
+
+.points {
+  display: grid;
+  gap: 1.75rem;
+}
+
+@media (min-width: 800px) {
+  .points {
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 2.5rem;
+  }
+}
+
+.points h2 {
+  font-size: 1.15rem;
+  margin: 0 0 0.5rem;
+}
+
+.points h2 + p {
+  color: var(--color-ink-muted);
+  margin-bottom: 1.25rem;
+}

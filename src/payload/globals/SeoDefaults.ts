@@ -1,0 +1,50 @@
+import type { GlobalConfig } from 'payload'
+
+import { authenticated } from '../access'
+
+export const SeoDefaults: GlobalConfig = {
+  slug: 'seo-defaults',
+  label: 'SEO по умолчанию',
+  admin: {
+    group: 'Настройки',
+  },
+  access: {
+    read: () => true,
+    update: authenticated,
+  },
+  fields: [
+    {
+      name: 'titleTemplate',
+      type: 'text',
+      label: 'Шаблон title',
+      defaultValue: '%s – Мастер на час',
+      admin: {
+        description: 'Используйте %s для названия страницы',
+      },
+    },
+    {
+      name: 'defaultDescription',
+      type: 'textarea',
+      label: 'Description по умолчанию',
+      defaultValue:
+        'Мастер на час в Минске и Минском районе: сантехника, электрика, сборка мебели и мелкий бытовой ремонт.',
+    },
+    {
+      name: 'keywords',
+      type: 'textarea',
+      label: 'Ключевые фразы (через запятую)',
+      defaultValue:
+        'мастер на час, муж на час, мастер на дом, муж на дом, выездной мастер, мастер на час Минск, муж на час Минск, мастер на час Минский район, сантехник на дом, электрик на дом, сборка мебели',
+      admin: {
+        description:
+          'Только для поиска: все варианты запросов (в т.ч. «муж на час»). На сайте в текстах бренд – «Мастер на час».',
+      },
+    },
+    {
+      name: 'ogImage',
+      type: 'upload',
+      relationTo: 'media',
+      label: 'OG-изображение',
+    },
+  ],
+}

@@ -1,0 +1,28 @@
+.root {
+  padding-block: var(--section-y);
+}
+
+.muted {
+  background: #eef2f6;
+  border-block: 1px solid var(--color-line);
+}
+
+.header {
+  margin-bottom: 1.75rem;
+  max-width: 42rem;
+}
+
+.headerWide {
+  max-width: none;
+  width: 100%;
+}
+
+.title {
+  font-size: var(--text-h2);
+  margin-bottom: 0.55rem;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  color: var(--color-ink-muted);
+}

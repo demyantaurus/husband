@@ -1,0 +1,13 @@
+.intro {
+  padding-block: clamp(2.5rem, 6vw, 4rem) 0;
+}
+
+.intro h1 {
+  font-size: var(--text-h1);
+  margin-bottom: 0.65rem;
+}
+
+.intro p {
+  color: var(--color-ink-muted);
+  max-width: 40rem;
+}

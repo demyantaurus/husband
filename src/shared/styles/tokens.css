@@ -1,0 +1,53 @@
+:root {
+  /* Fixed Today palette */
+  --color-bg: #f4f7fa;
+  --color-bg-elevated: #ffffff;
+  --color-ink: #17222a;
+  --color-ink-muted: #475569;
+  --color-brand: #17222a;
+  --color-brand-hover: #0a131a;
+  --color-accent: #fee600;
+  --color-accent-hover: #fff176;
+  --color-accent-ink: #17222a;
+  --color-promo: #fee600;
+  --color-promo-ink: #17222a;
+  --color-line: #e2e8f0;
+  --color-nav: #1e2a33;
+  --color-nav-border: #374956;
+  --color-nav-muted: #8fa3b3;
+  --color-link: #0891b2;
+  --color-link-hover: #0e7490;
+  --color-success: #047857;
+  --color-danger: #ee3623;
+  --color-star: #fbbc05;
+  --color-hero-overlay: rgba(23, 34, 42, 0.5);
+  --color-trust-bg: rgba(254, 230, 0, 0.12);
+
+  /* Type – Unbounded display / Onest body (Cyrillic, modern) */
+  --font-display: var(--font-unbounded), 'Unbounded', system-ui, sans-serif;
+  --font-body: var(--font-onest), 'Onest', system-ui, sans-serif;
+  --text-brand: clamp(1.35rem, 2.1vw, 1.7rem);
+  --text-h1: clamp(2.2rem, 5vw, 3.25rem);
+  --text-h2: clamp(1.45rem, 2.5vw, 1.95rem);
+  --text-body: 1.0625rem;
+  --text-caption: 0.875rem;
+  --leading-tight: 1.05;
+  --leading-body: 1.55;
+
+  /* Layout */
+  --container: 1440px;
+  --container-wide: 1520px;
+  --page-pad: 1.15rem;
+  --section-y: clamp(2.75rem, 6vw, 4.5rem);
+
+  /* Radius / elevation – restrained, FT-like */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-elevated: 0 12px 28px rgba(23, 34, 42, 0.14);
+  --shadow-card: 0 1px 0 rgba(23, 34, 42, 0.04), 0 6px 18px rgba(23, 34, 42, 0.05);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+  --duration-base: 480ms;
+}

@@ -1,0 +1,62 @@
+.layout {
+  display: grid;
+  gap: 1.25rem;
+}
+
+@media (min-width: 900px) {
+  .layout {
+    grid-template-columns: 0.9fr 1.1fr;
+    align-items: start;
+    gap: 1.75rem;
+  }
+}
+
+.aside {
+  padding: 1.2rem 1.15rem;
+  background: var(--color-trust-bg);
+  border: 1.5px solid rgba(254, 230, 0, 0.45);
+  border-radius: var(--radius-lg);
+}
+
+.aside h3 {
+  font-size: 1.15rem;
+  margin-bottom: 0.75rem;
+}
+
+.aside ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.aside li {
+  display: grid;
+  gap: 0.15rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid rgba(23, 34, 42, 0.08);
+}
+
+.aside li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.aside span {
+  color: var(--color-ink-muted);
+  font-size: var(--text-caption);
+}
+
+.aside strong {
+  font-family: var(--font-display);
+  font-size: 0.98rem;
+}
+
+.wrap {
+  padding: 1.25rem;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}

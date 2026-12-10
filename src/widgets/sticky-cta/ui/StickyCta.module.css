@@ -1,0 +1,109 @@
+.root {
+  position: fixed;
+  z-index: 50;
+  left: 0.75rem;
+  right: calc(0.75rem + var(--scroll-lock-gap, 0px));
+  bottom: 0.75rem;
+  width: auto;
+  max-width: calc(100dvw - 1.5rem - var(--scroll-lock-gap, 0px));
+  box-sizing: border-box;
+  display: flex;
+  gap: 0.45rem;
+  padding: 0.45rem;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-ink);
+  box-shadow: var(--shadow-elevated);
+  transform: translateY(calc(100% + 0.75rem));
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 0.42s var(--ease-out),
+    opacity 0.32s var(--ease-out),
+    box-shadow 0.32s var(--ease-out);
+}
+
+.root[data-visible] {
+  transform: translateY(0);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.phone {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding-inline: 0.55rem;
+  border-radius: var(--radius-md);
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  text-decoration: none;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.82rem;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+}
+
+.phone:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: #fff;
+}
+
+.phoneFull {
+  display: none;
+}
+
+.phoneShort {
+  display: inline;
+}
+
+.button {
+  flex: 1.15 1 0;
+  min-width: 0;
+  padding-inline: 0.7rem;
+  font-size: 0.88rem;
+  white-space: nowrap;
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    transform: none;
+    opacity: 1;
+    pointer-events: auto;
+    transition: none;
+  }
+}
+
+@media (min-width: 420px) {
+  .phone {
+    font-size: 0.88rem;
+  }
+
+  .phoneFull {
+    display: inline;
+  }
+
+  .phoneShort {
+    display: none;
+  }
+
+  .button {
+    font-size: 0.95rem;
+    padding-inline: 1rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .root {
+    display: none;
+  }
+}

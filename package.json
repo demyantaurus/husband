@@ -1,0 +1,65 @@
+{
+  "name": "husband",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "payload": "payload",
+    "generate:types": "payload generate:types",
+    "generate:importmap": "payload generate:importmap",
+    "seed": "tsx scripts/seed.ts",
+    "seed:posts": "tsx scripts/seed-posts.ts",
+    "seed:prices": "tsx scripts/update-service-prices.ts",
+    "seed:services": "tsx scripts/seed-service-content.ts",
+    "test:telegram": "tsx scripts/test-telegram.ts",
+    "docker:up": "bash scripts/docker-up.sh -d",
+    "docker:up:fg": "bash scripts/docker-up.sh",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f app seed db",
+    "docker:ps": "docker compose ps"
+  },
+  "engines": {
+    "node": ">=22.23.3"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^7.0.8",
+    "@payloadcms/db-postgres": "3.92.1",
+    "@payloadcms/next": "3.92.1",
+    "@payloadcms/richtext-lexical": "3.92.1",
+    "@payloadcms/ui": "3.92.1",
+    "graphql": "^16.14.2",
+    "heic-convert": "^2.1.0",
+    "next": "16.4.3",
+    "payload": "3.92.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-hook-form": "^7.92.0",
+    "sharp": "0.35.5",
+    "swiper": "^14.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.7",
+    "@types/node": "^26.6.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "dotenv": "^18.0.9",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "16.4.3",
+    "sass": "^1.106.1",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "dompurify": "3.4.17",
+    "postcss": "8.5.32",
+    "happy-dom": "21.0.4",
+    "sharp": "0.35.5",
+    "esbuild": "0.25.12"
+  }
+}

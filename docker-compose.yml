@@ -1,0 +1,113 @@
+name: husband
+
+x-app-env: &app-env
+  DATABASE_URI: postgresql://${POSTGRES_USER:-husband}:${POSTGRES_PASSWORD:-husband}@db:5432/${POSTGRES_DB:-husband}
+  PAYLOAD_SECRET: ${PAYLOAD_SECRET:-dev-only-change-me-secret-min-32-chars!!}
+  NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+  TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+  TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+  NEXT_PUBLIC_YANDEX_METRIKA_ID: ${NEXT_PUBLIC_YANDEX_METRIKA_ID:-}
+  NEXT_PUBLIC_GA_MEASUREMENT_ID: ${NEXT_PUBLIC_GA_MEASUREMENT_ID:-}
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-husband}
+      POSTGRES_USER: ${POSTGRES_USER:-husband}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-husband}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - internal
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+
+  seed:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: seed
+      args:
+        PAYLOAD_SECRET: ${PAYLOAD_SECRET:-dev-only-change-me-secret-min-32-chars!!}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+    environment:
+      <<: *app-env
+      PAYLOAD_PUSH_SCHEMA: 'true'
+      NODE_ENV: development
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - internal
+    restart: 'no'
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runner
+      args:
+        PAYLOAD_SECRET: ${PAYLOAD_SECRET:-dev-only-change-me-secret-min-32-chars!!}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      seed:
+        condition: service_completed_successfully
+    environment:
+      <<: *app-env
+      # Schema already applied by seed; keep push off in app production
+      PAYLOAD_PUSH_SCHEMA: 'false'
+      NODE_ENV: production
+    ports:
+      - '${APP_PORT:-3000}:3000'
+    volumes:
+      - media_data:/app/media
+    networks:
+      - internal
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 45s
+
+  # Optional: only Postgres on host for `npm run dev`
+  db-dev:
+    profiles: ['dev']
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: husband
+      POSTGRES_USER: husband
+      POSTGRES_PASSWORD: husband
+    volumes:
+      - postgres_data_dev:/var/lib/postgresql/data
+    ports:
+      - '5432:5432'
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U husband -d husband']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+networks:
+  internal:
+
+volumes:
+  postgres_data:
+  postgres_data_dev:
+  media_data:

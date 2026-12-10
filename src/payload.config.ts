@@ -1,0 +1,84 @@
+import { postgresAdapter } from '@payloadcms/db-postgres'
+import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { ru } from '@payloadcms/translations/languages/ru'
+import path from 'path'
+import { buildConfig } from 'payload'
+import { fileURLToPath } from 'url'
+import sharp from 'sharp'
+
+import { Announcements } from './payload/collections/Announcements'
+import { Blacklist } from './payload/collections/Blacklist'
+import { Customers } from './payload/collections/Customers'
+import { Faq } from './payload/collections/Faq'
+import { Leads } from './payload/collections/Leads'
+import { Media } from './payload/collections/Media'
+import { Posts } from './payload/collections/Posts'
+import { PromoCodes } from './payload/collections/PromoCodes'
+import { Reviews } from './payload/collections/Reviews'
+import { ServiceCategories } from './payload/collections/ServiceCategories'
+import { Services } from './payload/collections/Services'
+import { Users } from './payload/collections/Users'
+import { BlogSettings } from './payload/globals/BlogSettings'
+import { HomeContent } from './payload/globals/HomeContent'
+import { SeoDefaults } from './payload/globals/SeoDefaults'
+import { SiteSettings } from './payload/globals/SiteSettings'
+
+const filename = fileURLToPath(import.meta.url)
+const dirname = path.dirname(filename)
+
+export default buildConfig({
+  admin: {
+    user: Users.slug,
+    importMap: {
+      baseDir: path.resolve(dirname),
+    },
+    meta: {
+      titleSuffix: ' – Мастер на час',
+    },
+    components: {
+      afterNavLinks: ['/payload/admin/OrderStatsNavLink#OrderStatsNavLink'],
+      views: {
+        orderStats: {
+          Component: '/payload/admin/OrderStatsView#OrderStatsView',
+          path: '/order-stats',
+          meta: {
+            title: 'Статистика заказов',
+            description: 'Свод по заявкам, суммам, статусам и источникам',
+          },
+        },
+      },
+    },
+  },
+  i18n: {
+    supportedLanguages: { ru },
+    fallbackLanguage: 'ru',
+  },
+  collections: [
+    Users,
+    Media,
+    ServiceCategories,
+    Services,
+    Reviews,
+    Posts,
+    Faq,
+    Customers,
+    Leads,
+    PromoCodes,
+    Blacklist,
+    Announcements,
+  ],
+  globals: [SiteSettings, SeoDefaults, HomeContent, BlogSettings],
+  editor: lexicalEditor(),
+  secret: process.env.PAYLOAD_SECRET || 'dev-only-change-me-secret-min-32-chars!!',
+  typescript: {
+    outputFile: path.resolve(dirname, 'payload-types.ts'),
+  },
+  db: postgresAdapter({
+    pool: {
+      connectionString: process.env.DATABASE_URI || '',
+    },
+    // Only when explicitly requested – interactive Drizzle prompts hang headless runs
+    push: process.env.PAYLOAD_PUSH_SCHEMA === 'true',
+  }),
+  sharp,
+})

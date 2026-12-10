@@ -1,0 +1,93 @@
+.root {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 5.5rem;
+}
+
+.track {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  overflow: visible;
+}
+
+.figure {
+  color: currentColor;
+  transform-origin: center bottom;
+  animation: run-bob 0.35s ease-in-out infinite;
+}
+
+.limbs path {
+  transform-origin: center;
+}
+
+.legBack {
+  animation: swing-back 0.35s ease-in-out infinite;
+}
+
+.legFront {
+  animation: swing-front 0.35s ease-in-out infinite;
+}
+
+.armBack {
+  animation: swing-front 0.35s ease-in-out infinite;
+}
+
+.armFront {
+  animation: swing-back 0.35s ease-in-out infinite;
+}
+
+@keyframes run-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-1.5px);
+  }
+}
+
+@keyframes swing-back {
+  0%,
+  100% {
+    transform: rotate(-18deg);
+  }
+  50% {
+    transform: rotate(22deg);
+  }
+}
+
+@keyframes swing-front {
+  0%,
+  100% {
+    transform: rotate(20deg);
+  }
+  50% {
+    transform: rotate(-18deg);
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .figure,
+  .legBack,
+  .legFront,
+  .armBack,
+  .armFront {
+    animation: none;
+  }
+}

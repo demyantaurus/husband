@@ -1,0 +1,227 @@
+.stage {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(1.75rem, 4vw, 2.5rem) clamp(1.85rem, 4vw, 2.75rem);
+  background: var(--color-ink);
+  color: #f1f5f9;
+}
+
+.stage::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--color-accent);
+}
+
+.stageGrid {
+  display: grid;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+@media (min-width: 960px) {
+  .stage[data-has-cover] .stageGrid {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 2.25rem;
+    align-items: stretch;
+    min-height: 22rem;
+  }
+}
+
+.copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding-block: 0.35rem;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  width: fit-content;
+  margin-bottom: 1.1rem;
+  color: color-mix(in srgb, #f8fafc 68%, transparent);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.82rem;
+  text-decoration: none;
+  transition: color 0.2s var(--ease-out);
+}
+
+.back:hover {
+  color: var(--color-accent);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0 0 0.85rem;
+  color: color-mix(in srgb, #e2e8f0 70%, transparent);
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.metaLabel {
+  color: var(--color-accent);
+}
+
+.metaDot {
+  width: 0.28rem;
+  height: 0.28rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, #e2e8f0 45%, transparent);
+}
+
+.title {
+  margin: 0 0 0.85rem;
+  color: #fff;
+  font-size: clamp(1.7rem, 3.4vw, 2.55rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  max-width: 18ch;
+}
+
+.lead {
+  margin: 0 0 1.35rem;
+  max-width: 34rem;
+  color: color-mix(in srgb, #e2e8f0 78%, transparent);
+  font-size: 1.02rem;
+  line-height: 1.55;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+.hint {
+  color: color-mix(in srgb, #e2e8f0 52%, transparent);
+  font-size: 0.84rem;
+  line-height: 1.35;
+}
+
+.cover {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: calc(var(--radius-lg) - 2px);
+  background: #2a3640;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+@media (min-width: 960px) {
+  .cover {
+    aspect-ratio: auto;
+    min-height: 100%;
+    height: 100%;
+  }
+}
+
+.cover :global(img) {
+  object-fit: cover;
+}
+
+.article {
+  display: grid;
+  gap: 1.75rem;
+  padding-block: clamp(2rem, 4vw, 2.75rem) 2.5rem;
+  max-width: 44rem;
+}
+
+.content {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.content h2 {
+  position: relative;
+  margin: 0.85rem 0 0;
+  padding-left: 0.95rem;
+  font-size: clamp(1.25rem, 2vw, 1.45rem);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.content h2::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.18em;
+  bottom: 0.18em;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--color-accent);
+}
+
+.content p,
+.content li {
+  color: var(--color-ink);
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.content p:first-of-type {
+  font-size: 1.12rem;
+  color: color-mix(in srgb, var(--color-ink) 92%, var(--color-ink-muted));
+}
+
+.content ul {
+  margin: 0;
+  padding: 1rem 1rem 1rem 1.35rem;
+  display: grid;
+  gap: 0.5rem;
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-accent) 10%, var(--color-bg-elevated));
+  border: 1px solid color-mix(in srgb, var(--color-accent) 28%, var(--color-line));
+}
+
+.content li::marker {
+  color: var(--color-accent-ink);
+  font-weight: 700;
+}
+
+.aside {
+  display: grid;
+  gap: 0.65rem;
+  justify-items: start;
+  margin-top: 0.5rem;
+  padding: 1.35rem 1.35rem 1.4rem;
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--color-accent) 22%, #fff) 0%,
+      var(--color-bg-elevated) 55%
+    );
+  border: 1px solid color-mix(in srgb, var(--color-accent) 40%, var(--color-line));
+  box-shadow: var(--shadow-card);
+}
+
+.asideTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--color-ink);
+}
+
+.asideText {
+  margin: 0 0 0.35rem;
+  color: var(--color-ink-muted);
+  font-size: 0.98rem;
+  line-height: 1.5;
+  max-width: 32rem;
+}

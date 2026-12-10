@@ -1,0 +1,7 @@
+/* Shared motion tokens and scroll-reveal utility */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
