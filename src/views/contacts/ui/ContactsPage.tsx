@@ -1,5 +1,6 @@
 import { getSiteSettings } from '@/entities/settings/api/getSettings'
 import { buildContactRows } from '@/entities/settings/lib/buildContactRows'
+import { pricingTermsNote } from '@/shared/config/pricing'
 import { Container } from '@/shared/ui/Container'
 import { LeadSection } from '@/widgets/lead-section'
 
@@ -32,6 +33,10 @@ export async function ContactsPage() {
                   )}
                 </li>
               ))}
+              <li>
+                <span>Минимальная стоимость</span>
+                <strong>{pricingTermsNote}</strong>
+              </li>
             </ul>
           </div>
         </Container>

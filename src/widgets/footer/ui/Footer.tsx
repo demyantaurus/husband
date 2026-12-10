@@ -3,6 +3,7 @@ import Link from 'next/link'
 
 import { OpenLeadButton } from '@/features/submit-lead'
 import { footerNav, mainNav } from '@/shared/config/navigation'
+import { minVisitNoteShort } from '@/shared/config/pricing'
 import { siteConfig } from '@/shared/config/site'
 import { Container } from '@/shared/ui/Container'
 
@@ -74,6 +75,7 @@ export function Footer({ phone, phoneHref, email, workHours, legalName }: Footer
             ) : null}
             {workHours ? <li className={styles.hours}>{workHours}</li> : null}
             <li className={styles.area}>Минск и Минский район</li>
+            <li className={styles.area}>{minVisitNoteShort}</li>
           </ul>
           {legalLinks.length > 0 ? (
             <ul className={styles.legalList}>
@@ -90,7 +92,9 @@ export function Footer({ phone, phoneHref, email, workHours, legalName }: Footer
           <p className={styles.copy}>
             © {year} {legalName || siteConfig.name}
           </p>
-          <p className={styles.meta}>Выезд мастера · оценка до старта · гарантия на работы</p>
+          <p className={styles.meta}>
+            Выезд от 50 руб. по Минску · район и магазин — по договорённости · гарантия
+          </p>
         </div>
       </Container>
     </footer>

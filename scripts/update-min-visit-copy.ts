@@ -59,17 +59,25 @@ async function main() {
   const topBar = (home as { topBar?: { promo?: string | null } }).topBar
   const hero = (
     home as {
-      hero?: { trustItems?: Array<{ text?: string | null }> | null }
+      hero?: {
+        trustItems?: Array<{ id?: string | null; text?: string | null }> | null
+      }
     }
   ).hero
   const lead = (
     home as {
-      lead?: { benefits?: Array<{ label?: string | null; value?: string | null }> | null }
+      lead?: {
+        benefits?: Array<{
+          id?: string | null
+          label?: string | null
+          value?: string | null
+        }> | null
+      }
     }
   ).lead
 
   const trustItems = (hero?.trustItems || []).map((item) => ({
-    id: item.id,
+    ...(item.id != null ? { id: item.id } : {}),
     text: item.text ?? undefined,
   }))
   if (!trustItems.some((item) => String(item.text || '').includes('50'))) {
@@ -77,7 +85,7 @@ async function main() {
   }
 
   const benefits = (lead?.benefits || []).map((item) => ({
-    id: item.id,
+    ...(item.id != null ? { id: item.id } : {}),
     label: item.label ?? undefined,
     value: item.value ?? undefined,
   }))

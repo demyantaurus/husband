@@ -18,7 +18,7 @@ export function LegalConsent({
 }: LegalConsentProps) {
   return (
     <div className={styles.root}>
-      <label className={styles.label} htmlFor={id}>
+      <div className={styles.row}>
         <input
           id={id}
           type="checkbox"
@@ -26,17 +26,29 @@ export function LegalConsent({
           aria-invalid={Boolean(error)}
           {...registration}
         />
-        <span className={styles.text}>
-          Ознакомлен(а) с{' '}
-          <Link href="/offer" target="_blank" rel="noopener noreferrer">
-            публичным договором
-          </Link>{' '}
-          и{' '}
-          <Link href="/privacy" target="_blank" rel="noopener noreferrer">
-            политикой конфиденциальности
-          </Link>
-        </span>
-      </label>
+        <label className={styles.label} htmlFor={id}>
+          <span className={styles.text}>
+            Ознакомлен(а) с{' '}
+            <Link
+              href="/offer"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(event) => event.stopPropagation()}
+            >
+              публичным договором
+            </Link>{' '}
+            и{' '}
+            <Link
+              href="/privacy"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(event) => event.stopPropagation()}
+            >
+              политикой конфиденциальности
+            </Link>
+          </span>
+        </label>
+      </div>
       {error ? (
         <p className={styles.error} role="alert">
           {error}

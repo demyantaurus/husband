@@ -48,7 +48,7 @@ export function buildLocalBusinessSchema(input: LocalBusinessInput = {}) {
     description: siteConfig.description,
     url: siteConfig.url,
     image: `${siteConfig.url}/images/hero-banner.jpg`,
-    priceRange: 'руб.',
+    priceRange: 'от 50 руб.',
     areaServed: [
       { '@type': 'City', name: 'Минск' },
       { '@type': 'AdministrativeArea', name: 'Минский район' },

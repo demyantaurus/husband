@@ -3,10 +3,13 @@
   gap: 0.35rem;
 }
 
-.label {
+.row {
   display: flex;
   align-items: flex-start;
   gap: 0.65rem;
+}
+
+.label {
   margin: 0;
   color: var(--color-ink-muted);
   font-size: var(--text-caption);
@@ -19,9 +22,12 @@
   flex-shrink: 0;
   width: 1.15rem;
   height: 1.15rem;
-  margin-top: 0.12rem;
+  margin: 0.12rem 0 0;
+  padding: 0;
   accent-color: var(--color-accent);
   cursor: pointer;
+  /* Prevent focus scroll / layout jitter around native control */
+  scroll-margin: 0;
 }
 
 .text a {

@@ -28,7 +28,7 @@ export const HomeContent: GlobalConfig = {
           name: "promo",
           type: "text",
           label: "Текст промо",
-          defaultValue: "Мастер на дом · цена до старта работ",
+          defaultValue: "Минск от 50 руб. · Минский р-н — индивидуально",
         },
         {
           name: "cta",
@@ -104,6 +104,7 @@ export const HomeContent: GlobalConfig = {
           defaultValue: [
             { text: "Цена до старта работ" },
             { text: "Гарантия на результат" },
+            { text: "Минск — выезд от 50 руб." },
             { text: "Несколько задач за один выезд" },
             { text: "Аккуратно в жилом доме" },
           ],
@@ -256,7 +257,7 @@ export const HomeContent: GlobalConfig = {
             { name: "value", type: "text", required: true, label: "Текст" },
           ],
           defaultValue: [
-            { label: "До выезда", value: "Цена и объём согласованы" },
+            { label: "До выезда", value: "Минск от 50 руб., район — индивидуально" },
             { label: "На объекте", value: "Аккуратно в жилом доме" },
             { label: "После", value: "Проверка и гарантия на результат" },
           ],
