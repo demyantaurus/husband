@@ -79,7 +79,7 @@ export function buildPostgresPoolOptions(): {
     return {
       connectionString,
       max: 1,
-      connectionTimeoutMillis: Number(process.env.PG_CONNECT_TIMEOUT_MS || '60000'),
+      connectionTimeoutMillis: Number(process.env.PG_CONNECT_TIMEOUT_MS || '120000'),
     }
   }
 
