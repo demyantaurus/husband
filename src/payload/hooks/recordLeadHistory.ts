@@ -1,4 +1,4 @@
-import type { CollectionAfterChangeHook, PayloadRequest } from 'payload'
+import type { CollectionBeforeChangeHook, PayloadRequest } from 'payload'
 
 const TRACKED_FIELDS: Array<{ key: string; label: string }> = [
   { key: 'status', label: 'Статус' },
@@ -37,7 +37,12 @@ function formatValue(key: string, value: unknown): string {
   if (value == null || value === '') return '—'
   if (key === 'status') return STATUS_LABELS[String(value)] || String(value)
   if (typeof value === 'object' && value !== null && 'id' in value) {
-    const obj = value as { id: unknown; name?: string | null; email?: string | null; title?: string | null }
+    const obj = value as {
+      id: unknown
+      name?: string | null
+      email?: string | null
+      title?: string | null
+    }
     return obj.name || obj.title || obj.email || `#${obj.id}`
   }
   if (typeof value === 'number') return String(value)
@@ -59,30 +64,49 @@ type HistoryRow = {
   details?: string | null
 }
 
-function existingHistory(doc: { changeHistory?: HistoryRow[] | null }): HistoryRow[] {
-  return Array.isArray(doc.changeHistory) ? [...doc.changeHistory] : []
+function existingHistory(
+  originalDoc: { changeHistory?: HistoryRow[] | null } | null | undefined,
+  data: Record<string, unknown>,
+): HistoryRow[] {
+  const fromData = data.changeHistory
+  if (Array.isArray(fromData)) return [...fromData]
+  return Array.isArray(originalDoc?.changeHistory) ? [...originalDoc.changeHistory] : []
 }
 
-export const recordLeadHistory: CollectionAfterChangeHook = async ({
-  doc,
-  previousDoc,
+function mergedField(
+  key: string,
+  data: Record<string, unknown>,
+  originalDoc: Record<string, unknown> | null | undefined,
+): unknown {
+  if (data[key] !== undefined) return data[key]
+  return originalDoc?.[key]
+}
+
+/**
+ * Append history on the same update — avoids nested `payload.update` inside afterChange
+ * (which ran before the outer DB transaction committed and could hang on re-read/populate).
+ */
+export const appendLeadHistoryBeforeChange: CollectionBeforeChangeHook = ({
+  data,
   operation,
+  originalDoc,
   req,
   context,
 }) => {
-  if (context?.skipHistoryHook) return doc
+  if (context?.skipHistoryHook || !data) return data
 
   const lines: string[] = []
   let summary = ''
 
   if (operation === 'create') {
     summary = 'Заявка создана'
-    if (doc.promoCode) lines.push(`Промокод: ${doc.promoCode}`)
-    if (doc.orderSource) lines.push(`Источник: ${doc.orderSource}`)
+    if (data.promoCode) lines.push(`Промокод: ${data.promoCode}`)
+    if (data.orderSource) lines.push(`Источник: ${data.orderSource}`)
   } else {
+    const base = (originalDoc ?? {}) as Record<string, unknown>
     for (const field of TRACKED_FIELDS) {
-      const prev = previousDoc?.[field.key as keyof typeof previousDoc]
-      const next = doc[field.key as keyof typeof doc]
+      const prev = base[field.key]
+      const next = mergedField(field.key, data as Record<string, unknown>, base)
 
       const prevId = relationId(prev)
       const nextId = relationId(next)
@@ -98,11 +122,10 @@ export const recordLeadHistory: CollectionAfterChangeHook = async ({
       )
     }
 
-    if (lines.length === 0) return doc
+    if (lines.length === 0) return data
+
     summary =
-      lines.length === 1
-        ? lines[0]!
-        : `Изменено полей: ${lines.length}`
+      lines.length === 1 ? lines[0]! : `Изменено полей: ${lines.length}`
   }
 
   const entry: HistoryRow = {
@@ -113,25 +136,13 @@ export const recordLeadHistory: CollectionAfterChangeHook = async ({
     details: lines.length > 0 ? lines.join('\n') : null,
   }
 
-  const history = [...existingHistory(doc), entry].slice(-100)
+  data.changeHistory = [
+    ...existingHistory(
+      originalDoc as { changeHistory?: HistoryRow[] | null } | null | undefined,
+      data as Record<string, unknown>,
+    ),
+    entry,
+  ].slice(-100)
 
-  try {
-    const updated = await req.payload.update({
-      collection: 'leads',
-      id: doc.id,
-      overrideAccess: true,
-      data: { changeHistory: history },
-      context: {
-        skipHistoryHook: true,
-        skipTelegramHook: true,
-        skipCustomerHook: true,
-        skipPromoHook: true,
-      },
-      depth: 0,
-    })
-    return updated
-  } catch (error) {
-    req.payload.logger.error({ err: error, msg: 'Failed to record lead change history' })
-    return doc
-  }
+  return data
 }

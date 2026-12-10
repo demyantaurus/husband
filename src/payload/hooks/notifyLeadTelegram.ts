@@ -1,4 +1,7 @@
-import type { CollectionAfterChangeHook } from 'payload'
+import type {
+  CollectionAfterChangeHook,
+  CollectionAfterOperationHook,
+} from 'payload'
 
 import { findActiveBlacklistEntry } from '@/entities/blacklist/api/findBlacklistEntry'
 import { getCustomerStatus } from '@/entities/customer/api/upsertCustomer'
@@ -8,6 +11,16 @@ import {
   type LeadOrderHistoryItem,
   type LeadTelegramPayload,
 } from '@/shared/lib/telegram'
+
+export type LeadTelegramPersist = {
+  leadId: number
+  resendTelegram: boolean
+  telegramSentAt: string | null | undefined
+  telegramError: string | null | undefined
+  result: { ok: boolean; error?: string }
+}
+
+const TELEGRAM_PERSIST_KEY = 'leadTelegramPersist'
 
 export const notifyLeadTelegramHook: CollectionAfterChangeHook = async ({
   doc,
@@ -22,6 +35,8 @@ export const notifyLeadTelegramHook: CollectionAfterChangeHook = async ({
   if (!shouldSendOnCreate && !shouldResend) {
     return doc
   }
+
+  if (req.context?.skipTelegramHook) return doc
 
   let serviceTitle: string | null = null
   if (doc.service) {
@@ -135,23 +150,57 @@ export const notifyLeadTelegramHook: CollectionAfterChangeHook = async ({
       blacklistReason,
     })
 
-    await req.payload.update({
-      collection: 'leads',
-      id: doc.id,
-      overrideAccess: true,
-      data: {
-        resendTelegram: false,
-        telegramSentAt: result.ok ? new Date().toISOString() : doc.telegramSentAt || null,
-        telegramError: result.ok ? null : result.error,
-      },
-      context: {
-        skipTelegramHook: true,
-        skipCustomerHook: true,
-      },
-    })
+    const persist: LeadTelegramPersist = {
+      leadId: Number(doc.id),
+      resendTelegram: false,
+      telegramSentAt: result.ok ? new Date().toISOString() : doc.telegramSentAt || null,
+      telegramError: result.ok ? null : result.error,
+      result,
+    }
+    req.context = { ...req.context, [TELEGRAM_PERSIST_KEY]: persist }
   } catch (error) {
     req.payload.logger.error({ err: error, msg: 'Failed to send lead Telegram notification' })
   }
 
   return doc
+}
+
+/** Runs after the update transaction commits — avoids nested lead updates inside afterChange. */
+export const persistLeadTelegramAfterOperation: CollectionAfterOperationHook<'leads'> = async ({
+  req,
+  operation,
+  result,
+}) => {
+  const pending = req.context?.[TELEGRAM_PERSIST_KEY] as LeadTelegramPersist | undefined
+  if (!pending) return result
+  if (operation !== 'create' && operation !== 'update' && operation !== 'updateByID') {
+    return result
+  }
+
+  try {
+    await req.payload.update({
+      collection: 'leads',
+      id: pending.leadId,
+      overrideAccess: true,
+      depth: 0,
+      data: {
+        resendTelegram: pending.resendTelegram,
+        telegramSentAt: pending.telegramSentAt,
+        telegramError: pending.telegramError,
+      },
+      context: {
+        skipTelegramHook: true,
+        skipCustomerHook: true,
+        skipHistoryHook: true,
+        skipPromoHook: true,
+      },
+    })
+  } catch (error) {
+    req.payload.logger.error({ err: error, msg: 'Failed to persist lead Telegram status' })
+  } finally {
+    const { [TELEGRAM_PERSIST_KEY]: _, ...rest } = req.context ?? {}
+    req.context = rest
+  }
+
+  return result
 }
