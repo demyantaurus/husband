@@ -1,5 +1,7 @@
 # Деплой
 
+Для тестового стенда на **Vercel (Hobby) + Neon + Blob** см. [DEPLOY_VERCEL.md](./DEPLOY_VERCEL.md).
+
 ## Переменные окружения
 
 Скопируйте `.env.example` → `.env` на сервере и заполните:

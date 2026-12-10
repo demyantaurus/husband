@@ -1,0 +1,72 @@
+/**
+ * Runtime/build-time env helpers. Vercel-only behavior is gated on env vars
+ * (BLOB_READ_WRITE_TOKEN, VERCEL, DATABASE_URL, etc.), not on imports from `vercel/*`.
+ */
+
+export function isVercelRuntime(): boolean {
+  return process.env.VERCEL === '1'
+}
+
+export function isVercelBlobStorageEnabled(): boolean {
+  return Boolean(process.env.BLOB_READ_WRITE_TOKEN?.trim())
+}
+
+/** Postgres connection string: project convention first, then Vercel Marketplace names. */
+export function databaseUri(): string {
+  return (
+    process.env.DATABASE_URI?.trim() ||
+    process.env.DATABASE_URL?.trim() ||
+    process.env.POSTGRES_URL?.trim() ||
+    ''
+  )
+}
+
+/**
+ * Canonical public site URL for metadata, JSON-LD, and absolute links.
+ * Injected via next.config `env` on Vercel builds when NEXT_PUBLIC_SITE_URL is unset.
+ */
+export function resolvePublicSiteUrl(): string {
+  const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim()
+  if (explicit) return explicit.replace(/\/$/, '')
+
+  const production = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim()
+  if (production) return `https://${production.replace(/^https?:\/\//, '')}`
+
+  const preview = process.env.VERCEL_URL?.trim()
+  if (preview) return `https://${preview.replace(/^https?:\/\//, '')}`
+
+  return 'http://localhost:3000'
+}
+
+/** Hostname of the Vercel Blob store when token is set (for next/image remotePatterns). */
+export function vercelBlobStoreHostname(): string | null {
+  const raw = process.env.BLOB_STORE_HOSTNAME?.trim()
+  if (raw) return raw.replace(/^https?:\/\//, '').split('/')[0] || null
+
+  // Default public store host pattern when using @vercel/blob without custom store id
+  if (isVercelBlobStorageEnabled()) {
+    return '**.public.blob.vercel-storage.com'
+  }
+
+  return null
+}
+
+export function buildPostgresPoolOptions(): { connectionString: string; max?: number; idleTimeoutMillis?: number; connectionTimeoutMillis?: number; allowExitOnIdle?: boolean } {
+  const connectionString = databaseUri()
+  const serverless =
+    isVercelRuntime() ||
+    /--pooler|neon\.tech/i.test(connectionString) ||
+    process.env.PAYLOAD_SERVERLESS_POOL === 'true'
+
+  if (!serverless) {
+    return { connectionString }
+  }
+
+  return {
+    connectionString,
+    max: Number(process.env.PG_POOL_MAX || '1'),
+    idleTimeoutMillis: Number(process.env.PG_IDLE_TIMEOUT_MS || '5000'),
+    connectionTimeoutMillis: Number(process.env.PG_CONNECT_TIMEOUT_MS || '10000'),
+    allowExitOnIdle: true,
+  }
+}

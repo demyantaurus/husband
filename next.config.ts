@@ -1,17 +1,22 @@
 import { withPayload } from '@payloadcms/next/withPayload'
 import type { NextConfig } from 'next'
 
-function siteHostname(): string | null {
-  const raw = process.env.NEXT_PUBLIC_SITE_URL
-  if (!raw) return null
+import {
+  resolvePublicSiteUrl,
+  vercelBlobStoreHostname,
+} from './src/shared/config/env'
+
+const siteUrl = resolvePublicSiteUrl()
+
+function siteHostnameFromUrl(url: string): string | null {
   try {
-    return new URL(raw).hostname
+    return new URL(url).hostname
   } catch {
     return null
   }
 }
 
-const hostname = siteHostname()
+const hostname = siteHostnameFromUrl(siteUrl)
 
 const remotePatterns: NonNullable<NextConfig['images']>['remotePatterns'] = [
   {
@@ -34,13 +39,26 @@ if (hostname && hostname !== 'localhost' && hostname !== '127.0.0.1') {
   })
 }
 
+const blobHost = vercelBlobStoreHostname()
+if (blobHost) {
+  remotePatterns.push({
+    protocol: 'https',
+    hostname: blobHost,
+    pathname: '/**',
+  })
+}
+
 const nextConfig: NextConfig = {
   output: 'standalone',
+  env: {
+    NEXT_PUBLIC_SITE_URL: siteUrl,
+  },
+  serverExternalPackages: ['heic-convert', 'sharp'],
   images: {
     formats: ['image/avif', 'image/webp'],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
-    // Do not use hostname wildcards — opens Image Optimizer to DoS.
+    // Do not use hostname wildcards except Vercel Blob's documented store host pattern.
     remotePatterns,
   },
 }
