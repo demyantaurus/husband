@@ -33,12 +33,9 @@
 
 На этапе **`vercel-build`** (`payload migrate`) приложение автоматически предпочитает **`DATABASE_URL_UNPOOLED`** / **`POSTGRES_URL_NON_POOLING`** (их выставляет Marketplace Neon). Если миграция на build падает по таймауту, добавьте в Vercel переменную `PG_CONNECT_TIMEOUT_MS=60000` (как в `.env.example`).
 
-**Если Vercel build не достучится до Neon** (частая ошибка `timeout exceeded when trying to connect`):
+**Пул Postgres:** задайте `PG_POOL_MAX` ≥ **2** (на Vercel часто `5`). Значение `1` приводит к таймауту `timeout exceeded when trying to connect` во время `payload migrate` и SSG — адаптер держит один клиент из пула для reconnect, а запросы Drizzle ждут второй.
 
-1. Один раз с локальной машины: `DATABASE_URL="…neon…" PAYLOAD_SECRET=… npm run migrate`
-2. В Vercel можно оставить deploy без migrate на build (скрипт продолжит `next build` и напишет предупреждение в лог)
-3. Чтобы build **падал** без успешной миграции: `REQUIRE_PAYLOAD_MIGRATE_ON_BUILD=1`
-4. Чтобы **не вызывать** migrate на build: `SKIP_PAYLOAD_MIGRATE_ON_BUILD=1`
+Чтобы **не** запускать migrate на build (миграции уже применены вручную): `SKIP_PAYLOAD_MIGRATE_ON_BUILD=1`. Иначе ошибка migrate **прерывает** сборку.
 
 ## 3. Обязательные переменные окружения
 

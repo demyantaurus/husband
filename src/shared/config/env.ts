@@ -65,6 +65,16 @@ export function vercelBlobStoreHostname(): string | null {
   return null
 }
 
+/**
+ * @payloadcms/db-postgres `connectWithReconnect` keeps one `pool.connect()` client for
+ * error handling while Drizzle runs queries — `max: 1` deadlocks (pool acquire timeout).
+ */
+function postgresPoolMax(minimum: number): number {
+  const configured = Number(process.env.PG_POOL_MAX)
+  const value = Number.isFinite(configured) && configured > 0 ? configured : minimum
+  return Math.max(minimum, value)
+}
+
 export function buildPostgresPoolOptions(): {
   connectionString: string
   max?: number
@@ -78,7 +88,7 @@ export function buildPostgresPoolOptions(): {
   if (migrating) {
     return {
       connectionString,
-      max: 1,
+      max: postgresPoolMax(2),
       connectionTimeoutMillis: Number(process.env.PG_CONNECT_TIMEOUT_MS || '120000'),
     }
   }
@@ -94,7 +104,7 @@ export function buildPostgresPoolOptions(): {
 
   return {
     connectionString,
-    max: Number(process.env.PG_POOL_MAX || '1'),
+    max: postgresPoolMax(2),
     idleTimeoutMillis: Number(process.env.PG_IDLE_TIMEOUT_MS || '5000'),
     connectionTimeoutMillis: Number(process.env.PG_CONNECT_TIMEOUT_MS || '10000'),
     allowExitOnIdle: true,
