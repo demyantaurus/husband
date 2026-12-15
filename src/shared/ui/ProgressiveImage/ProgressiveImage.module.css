@@ -1,0 +1,89 @@
+.wrap {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.skeleton {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(
+      110deg,
+      color-mix(in srgb, var(--color-line, #e2e8f0) 70%, #fff) 0%,
+      color-mix(in srgb, var(--color-line, #e2e8f0) 35%, #fff) 40%,
+      color-mix(in srgb, var(--color-line, #e2e8f0) 70%, #fff) 80%
+    );
+  background-size: 200% 100%;
+  animation: shimmer 1.2s ease-in-out infinite;
+  transition: opacity 280ms ease;
+  pointer-events: none;
+}
+
+.skeletonGone {
+  opacity: 0;
+}
+
+.blur {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(18px);
+  transform: scale(1.08);
+  transition: opacity 320ms ease;
+  pointer-events: none;
+}
+
+.blurGone {
+  opacity: 0;
+}
+
+.image {
+  opacity: 0;
+  transition: opacity 320ms ease;
+}
+
+.imageReady {
+  opacity: 1;
+}
+
+.fill :global(img),
+.fill .image,
+.fill .blur {
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+
+  .image,
+  .blur,
+  .skeleton {
+    transition: none;
+  }
+}

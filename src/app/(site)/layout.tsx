@@ -21,14 +21,14 @@ const unbounded = Unbounded({
   subsets: ['latin', 'cyrillic'],
   variable: '--font-unbounded',
   display: 'swap',
-  weight: ['600', '700', '800'],
+  weight: ['700', '800'],
 })
 
 const onest = Onest({
   subsets: ['latin', 'cyrillic'],
   variable: '--font-onest',
   display: 'swap',
-  weight: ['400', '500', '600', '700'],
+  weight: ['400', '600', '700'],
 })
 
 export default async function SiteLayout({ children }: { children: ReactNode }) {

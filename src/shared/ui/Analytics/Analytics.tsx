@@ -29,9 +29,9 @@ export function Analytics() {
           {/* Google tag (gtag.js) — supports G-… and GTM-… */}
           <Script
             src={`https://www.googletagmanager.com/gtag/js?id=${googleTagId}`}
-            strategy="afterInteractive"
+            strategy="lazyOnload"
           />
-          <Script id="google-tag" strategy="afterInteractive">{`
+          <Script id="google-tag" strategy="lazyOnload">{`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());

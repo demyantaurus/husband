@@ -6,9 +6,8 @@ import { siteConfig } from '@/shared/config/site'
 import { type MediaLike } from '@/shared/lib/media'
 import { AdaptiveImage } from '@/shared/ui/AdaptiveImage'
 import { Container } from '@/shared/ui/Container'
-import { HammerNail } from '@/shared/ui/HammerNail'
-
 import styles from './Hero.module.css'
+import { HeroHammer } from './HeroHammer'
 
 type HeroProps = {
   brand?: string | null
@@ -93,7 +92,7 @@ export function Hero({
         <div className={styles.panel}>
           <div className={styles.brandRow}>
             <p className={styles.brand}>{brand || siteConfig.name}</p>
-            <HammerNail
+            <HeroHammer
               className={styles.hammer}
               enabled={nailEnabled}
               discountPercent={nailPromo?.discountPercent ?? 10}

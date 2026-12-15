@@ -91,11 +91,16 @@ async function main() {
       },
       hero: {
         ...(hero || {}),
-        trustItems,
+        trustItems: trustItems.map((item) => ({
+          text: item.text ?? undefined,
+        })),
       },
       lead: {
         ...(lead || {}),
-        benefits,
+        benefits: benefits.map((item) => ({
+          label: item.label ?? undefined,
+          value: item.value ?? undefined,
+        })),
       },
     },
   })

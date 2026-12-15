@@ -4,6 +4,35 @@
   width: 100%;
 }
 
+.sliderSkeleton {
+  min-height: 15rem;
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(
+      110deg,
+      color-mix(in srgb, var(--color-line) 70%, #fff) 0%,
+      color-mix(in srgb, var(--color-line) 35%, #fff) 45%,
+      color-mix(in srgb, var(--color-line) 70%, #fff) 90%
+    );
+  background-size: 200% 100%;
+  animation: reviews-shimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes reviews-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sliderSkeleton {
+    animation: none;
+  }
+}
+
 .swiper {
   padding-bottom: 0 !important;
   --swiper-wrapper-transition-timing-function: var(--ease-out);

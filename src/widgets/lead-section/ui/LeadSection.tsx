@@ -1,4 +1,4 @@
-import { LeadForm } from "@/features/submit-lead";
+import { LeadFormLazy } from "@/features/submit-lead/ui/LeadFormLazy";
 import { Section } from "@/shared/ui/Section";
 
 import styles from "./LeadSection.module.css";
@@ -50,7 +50,7 @@ export function LeadSection({
           </ul>
         </aside>
         <div className={styles.wrap}>
-          <LeadForm
+          <LeadFormLazy
             sourcePage={sourcePage}
             serviceId={serviceId}
             serviceTitle={serviceTitle}
