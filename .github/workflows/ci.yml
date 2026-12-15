@@ -17,6 +17,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+        env:
+          PAYLOAD_SECRET: ci-secret-change-me-at-least-32-chars!!
       - name: Build
         env:
           PAYLOAD_SECRET: ci-secret-change-me-at-least-32-chars!!

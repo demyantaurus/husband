@@ -38,7 +38,6 @@ services:
         NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
     environment:
       <<: *app-env
-      PAYLOAD_PUSH_SCHEMA: 'true'
       NODE_ENV: development
     depends_on:
       db:
@@ -63,8 +62,6 @@ services:
         condition: service_completed_successfully
     environment:
       <<: *app-env
-      # Schema already applied by seed; keep push off in app production
-      PAYLOAD_PUSH_SCHEMA: 'false'
       NODE_ENV: production
     ports:
       - '${APP_PORT:-3000}:3000'

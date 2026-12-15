@@ -24,5 +24,6 @@ export default defineConfig([
     'node_modules/**',
     'src/payload-types.ts',
     'src/app/(payload)/admin/importMap.js',
+    'src/migrations/**',
   ]),
 ])

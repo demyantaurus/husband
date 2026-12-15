@@ -7,8 +7,11 @@ import {
   applyLeadPromoPricing,
   linkPromoAfterLeadCreate,
 } from '../hooks/applyLeadPromoPricing'
-import { notifyLeadTelegramHook } from '../hooks/notifyLeadTelegram'
-import { recordLeadHistory } from '../hooks/recordLeadHistory'
+import {
+  notifyLeadTelegramHook,
+  persistLeadTelegramAfterOperation,
+} from '../hooks/notifyLeadTelegram'
+import { appendLeadHistoryBeforeChange } from '../hooks/recordLeadHistory'
 import {
   syncLeadCustomerAfterChange,
   syncLeadCustomerBeforeChange,
@@ -44,7 +47,12 @@ export const Leads: CollectionConfig = {
     create: authenticated,
   },
   hooks: {
-    beforeChange: [syncLeadCustomerBeforeChange, applyLeadPromoPricing, validateLeadDone],
+    beforeChange: [
+      syncLeadCustomerBeforeChange,
+      appendLeadHistoryBeforeChange,
+      applyLeadPromoPricing,
+      validateLeadDone,
+    ],
     afterChange: [
       async (args) => {
         await linkPromoAfterLeadCreate(args)
@@ -54,12 +62,10 @@ export const Leads: CollectionConfig = {
         if (!args.context?.skipTelegramHook) {
           await notifyLeadTelegramHook(args)
         }
-        if (!args.context?.skipHistoryHook) {
-          return recordLeadHistory(args)
-        }
         return args.doc
       },
     ],
+    afterOperation: [persistLeadTelegramAfterOperation],
   },
   fields: [
     {

@@ -1,3 +1,5 @@
+import { resolvePublicSiteUrl } from './env'
+
 export const siteConfig = {
   name: 'Мастер на час',
   shortName: 'Мастер на час',
@@ -16,7 +18,7 @@ export const siteConfig = {
     'Мастер на час в Минске и Минском районе: сантехника, электрика, сборка мебели и мелкий бытовой ремонт. Минимальная стоимость выезда по г. Минску — 50 руб., по Минскому району уточняйте индивидуально. Также при необходимости оговаривается поездка в магазин за материалами.' as string,
   locale: 'ru_RU' as const,
   language: 'ru' as const,
-  url: process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000',
+  url: resolvePublicSiteUrl(),
 }
 
 export const breakpoints = {

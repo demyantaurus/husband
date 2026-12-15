@@ -1,5 +1,7 @@
 # Деплой
 
+Для тестового стенда на **Vercel (Hobby) + Neon + Blob** см. [DEPLOY_VERCEL.md](./DEPLOY_VERCEL.md).
+
 ## Переменные окружения
 
 Скопируйте `.env.example` → `.env` на сервере и заполните:
@@ -12,7 +14,8 @@
 | `TELEGRAM_BOT_TOKEN` | для заявок | токен BotFather |
 | `TELEGRAM_CHAT_ID` | для заявок | id чата/группы |
 | `NEXT_PUBLIC_YANDEX_METRIKA_ID` | нет | Метрика |
-| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | нет | GA4 |
+| `NEXT_PUBLIC_GTM_ID` | нет | Google tag `GTM-…` (или `G-…`); `NEXT_PUBLIC_` — после смены нужен новый билд |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | нет | GA4 `G-…`; после смены — новый билд |
 
 ## Production Compose (одна команда)
 

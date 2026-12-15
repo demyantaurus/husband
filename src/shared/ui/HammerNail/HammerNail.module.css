@@ -107,6 +107,10 @@
     inset 0 1px 0 color-mix(in srgb, #fff 55%, transparent);
 }
 
+.hintLabel {
+  line-height: 1;
+}
+
 .hintSpark {
   width: 0.45rem;
   height: 0.45rem;
@@ -389,6 +393,29 @@
 
   .toast {
     padding-top: max(0.75rem, env(safe-area-inset-top));
+  }
+}
+
+/* Hero mobile: full hint label, anchored from the left so it fits at 320px+ */
+@media (max-width: 479px) {
+  .hint {
+    left: 0;
+    translate: 0 0;
+    align-items: flex-start;
+  }
+
+  .hintTail {
+    margin-left: 2.15rem;
+  }
+
+  .hintBubble {
+    font-size: 0.72rem;
+    padding: 0.35rem 0.6rem 0.38rem;
+  }
+
+  .root {
+    padding: 1.35rem 0.85rem 0.85rem 1.65rem;
+    min-width: 6.5rem;
   }
 }
 

@@ -1,5 +1,6 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import { ru } from '@payloadcms/translations/languages/ru'
 import path from 'path'
 import { buildConfig } from 'payload'
@@ -22,9 +23,15 @@ import { BlogSettings } from './payload/globals/BlogSettings'
 import { HomeContent } from './payload/globals/HomeContent'
 import { SeoDefaults } from './payload/globals/SeoDefaults'
 import { SiteSettings } from './payload/globals/SiteSettings'
+import {
+  buildPostgresPoolOptions,
+  isVercelBlobStorageEnabled,
+} from './shared/config/env'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+
+const blobToken = process.env.BLOB_READ_WRITE_TOKEN?.trim()
 
 export default buildConfig({
   admin: {
@@ -74,11 +81,22 @@ export default buildConfig({
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
   db: postgresAdapter({
-    pool: {
-      connectionString: process.env.DATABASE_URI || '',
-    },
+    pool: buildPostgresPoolOptions(),
+    migrationDir: path.resolve(dirname, 'migrations'),
     // Only when explicitly requested – interactive Drizzle prompts hang headless runs
     push: process.env.PAYLOAD_PUSH_SCHEMA === 'true',
   }),
+  plugins: [
+    ...(isVercelBlobStorageEnabled()
+      ? [
+          vercelBlobStorage({
+            collections: {
+              media: true,
+            },
+            token: blobToken,
+          }),
+        ]
+      : []),
+  ],
   sharp,
 })

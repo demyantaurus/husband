@@ -26,7 +26,7 @@ RUN npm run build
 FROM base AS seed
 COPY --from=builder /app /app
 ENV NODE_ENV=production
-CMD ["npx", "tsx", "scripts/seed.ts"]
+CMD ["sh", "-c", "npx payload migrate && npx tsx scripts/seed.ts"]
 
 FROM base AS runner
 ENV NODE_ENV=production
