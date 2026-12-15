@@ -3,53 +3,38 @@ import { z } from 'zod'
 import { legalAgreeField, legalAgreeServerField } from '@/shared/lib/legal-agree'
 import { isValidByPhone, normalizeByPhone } from '@/shared/lib/phone-by'
 
-const byPhone = z
-  .string()
-  .trim()
-  .min(1, 'Укажите телефон')
-  .refine(isValidByPhone, {
-    message: 'Введите номер в формате: +375 (ХХ) XXX-XX-XX',
-  })
+const required = (min: number, max: number, empty: string, tooLong: string) =>
+  z.string().trim().min(min, empty).max(max, tooLong)
 
-const leadFields = {
-  name: z
-    .string()
-    .trim()
-    .min(2, 'Укажите имя (минимум 2 символа)')
-    .max(80, 'Слишком длинное имя'),
-  phone: byPhone,
-  message: z
-    .string()
-    .trim()
-    .min(5, 'Опишите задачу (минимум 5 символов)')
-    .max(1000, 'Слишком длинный комментарий'),
-  address: z
-    .string()
-    .trim()
-    .min(3, 'Укажите адрес или район')
-    .max(200, 'Слишком длинный адрес'),
-  serviceId: z.string().optional().or(z.literal('')),
-  sourcePage: z.string().max(200).optional().or(z.literal('')),
-  promoCode: z
-    .string()
-    .trim()
-    .max(16, 'Слишком длинный промокод')
-    .optional()
-    .or(z.literal('')),
-  website: z.string().max(0).optional().or(z.literal('')),
+const optional = (max?: number) => {
+  const base = z.string().trim()
+  return (max == null ? base : base.max(max)).optional().or(z.literal(''))
 }
 
-export const leadFormSchema = z.object({
-  ...leadFields,
+const leadBase = z.object({
+  name: required(2, 80, 'Укажите имя (минимум 2 символа)', 'Слишком длинное имя'),
+  phone: z
+    .string()
+    .trim()
+    .min(1, 'Укажите телефон')
+    .refine(isValidByPhone, {
+      message: 'Введите номер в формате: +375 (ХХ) XXX-XX-XX',
+    }),
+  message: required(5, 1000, 'Опишите задачу (минимум 5 символов)', 'Слишком длинный комментарий'),
+  address: required(3, 200, 'Укажите адрес или район', 'Слишком длинный адрес'),
+  serviceId: optional(),
+  sourcePage: optional(200),
+  promoCode: optional(16),
+  /** Honeypot: empty for humans; bots may fill — handled in guardPublicForm. */
+  website: z.string().optional(),
+})
+
+export const leadFormSchema = leadBase.extend({
   agree: legalAgreeField,
 })
 
-/** Server schema: same rules, phone normalized to +375… */
-export const leadSchema = z
-  .object({
-    ...leadFields,
-    agree: legalAgreeServerField,
-  })
+export const leadSchema = leadBase
+  .extend({ agree: legalAgreeServerField })
   .transform((data) => ({
     ...data,
     phone: normalizeByPhone(data.phone) || data.phone,

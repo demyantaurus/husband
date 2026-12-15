@@ -1,8 +1,16 @@
+import dynamic from 'next/dynamic'
+
 import { Section } from '@/shared/ui/Section'
 
 import { ReviewCta } from './ReviewCta'
-import { ReviewsSlider } from './ReviewsSlider'
 import styles from './ReviewsList.module.css'
+
+const ReviewsSlider = dynamic(
+  () => import('./ReviewsSlider').then((mod) => ({ default: mod.ReviewsSlider })),
+  {
+    loading: () => <div className={styles.sliderSkeleton} aria-hidden="true" />,
+  },
+)
 
 export type ReviewItem = {
   id: string | number

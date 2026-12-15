@@ -1,5 +1,6 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import {
   createContext,
   useCallback,
@@ -9,7 +10,10 @@ import {
   type ReactNode,
 } from 'react'
 
-import { LeadModal } from './LeadModal'
+const LeadModal = dynamic(
+  () => import('./LeadModal').then((mod) => ({ default: mod.LeadModal })),
+  { ssr: false },
+)
 
 type LeadContextValue = {
   openLead: (opts?: {
@@ -23,6 +27,7 @@ const LeadContext = createContext<LeadContextValue | null>(null)
 
 export function LeadProvider({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false)
+  const [mounted, setMounted] = useState(false)
   const [serviceId, setServiceId] = useState<string | undefined>()
   const [serviceTitle, setServiceTitle] = useState<string | undefined>()
   const [sourcePage, setSourcePage] = useState('/')
@@ -35,6 +40,7 @@ export function LeadProvider({ children }: { children: ReactNode }) {
         opts?.sourcePage ||
           (typeof window !== 'undefined' ? window.location.pathname : '/'),
       )
+      setMounted(true)
       setOpen(true)
     },
     [],
@@ -45,13 +51,15 @@ export function LeadProvider({ children }: { children: ReactNode }) {
   return (
     <LeadContext.Provider value={value}>
       {children}
-      <LeadModal
-        open={open}
-        onClose={() => setOpen(false)}
-        serviceId={serviceId}
-        serviceTitle={serviceTitle}
-        sourcePage={sourcePage}
-      />
+      {mounted ? (
+        <LeadModal
+          open={open}
+          onClose={() => setOpen(false)}
+          serviceId={serviceId}
+          serviceTitle={serviceTitle}
+          sourcePage={sourcePage}
+        />
+      ) : null}
     </LeadContext.Provider>
   )
 }

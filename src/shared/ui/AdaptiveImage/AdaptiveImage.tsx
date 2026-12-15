@@ -1,7 +1,6 @@
-import Image from 'next/image'
-
 import { mediaAlt, type MediaLike, pickMediaUrl } from '@/shared/lib/media'
 import { cn } from '@/shared/lib/cn'
+import { ProgressiveImage } from '@/shared/ui/ProgressiveImage'
 
 import styles from './AdaptiveImage.module.css'
 
@@ -51,25 +50,23 @@ export function AdaptiveImage({
   const resolvedAlt = alt || mediaAlt(media, '') || mediaAlt(mobileMedia, '')
   const width = media?.width || mobileMedia?.width || 1200
   const height = media?.height || mobileMedia?.height || 800
+  const blurSrc =
+    pickMediaUrl(media, 'thumbnail') ||
+    pickMediaUrl(mobileMedia, 'thumbnail') ||
+    (desktopSrc !== fallbackSrc ? null : fallbackSrc)
 
-  const image = fill ? (
-    <Image
+  const image = (
+    <ProgressiveImage
       src={desktopSrc}
       alt={resolvedAlt}
-      fill
+      {...(fill
+        ? { fill: true as const }
+        : { width, height })}
       sizes={sizes}
       priority={priority}
       className={cn(styles.image, className)}
-    />
-  ) : (
-    <Image
-      src={desktopSrc}
-      alt={resolvedAlt}
-      width={width}
-      height={height}
-      sizes={sizes}
-      priority={priority}
-      className={cn(styles.image, className)}
+      wrapClassName={fill ? styles.fillWrap : undefined}
+      blurSrc={blurSrc && blurSrc !== desktopSrc ? blurSrc : null}
     />
   )
 

@@ -48,7 +48,8 @@
 | `TELEGRAM_CHAT_ID` | id чата |
 | `NEXT_PUBLIC_SITE_URL` | `https://ваш-домен.ru` (рекомендуется для production) |
 | `NEXT_PUBLIC_YANDEX_METRIKA_ID` | опционально |
-| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | опционально |
+| `NEXT_PUBLIC_GTM_ID` | опционально: `GTM-…` (Tag Manager / Google tag) или иногда `G-…`; переменная **NEXT_PUBLIC_** — после смены нужен **новый билд** |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | опционально: GA4 `G-…`; после смены — новый билд |
 
 `BLOB_READ_WRITE_TOKEN` и URL БД подтягиваются из Storage, если интеграции подключены к проекту.
 
@@ -69,7 +70,8 @@ cp .env.example .env
 
 npm run migrate          # если миграции ещё не применялись локально
 npm run seed             # демо-контент (идемпотентно)
-npm run seed:posts       # при необходимости
+npm run seed:posts       # 10 статей блога (идемпотентно по slug)
+# или: npx tsx scripts/seed-posts.ts
 ```
 
 Загрузка файлов из локальной папки `media/` в Blob:

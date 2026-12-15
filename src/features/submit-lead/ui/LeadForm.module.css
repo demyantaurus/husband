@@ -4,6 +4,41 @@
   gap: 1.05rem;
 }
 
+.skeletonBlock,
+.skeletonBlockWide {
+  height: 3.1rem;
+  border-radius: var(--radius-md);
+  background:
+    linear-gradient(
+      110deg,
+      color-mix(in srgb, var(--color-line) 75%, #fff) 0%,
+      color-mix(in srgb, var(--color-line) 40%, #fff) 45%,
+      color-mix(in srgb, var(--color-line) 75%, #fff) 90%
+    );
+  background-size: 200% 100%;
+  animation: form-shimmer 1.15s ease-in-out infinite;
+}
+
+.skeletonBlockWide {
+  height: 6.5rem;
+}
+
+@keyframes form-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeletonBlock,
+  .skeletonBlockWide {
+    animation: none;
+  }
+}
+
 .serviceChip {
   margin: 0;
   padding: 0.7rem 0.9rem;
