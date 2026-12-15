@@ -28,6 +28,19 @@ function Mark() {
   )
 }
 
+/** Короткая география для узкой колонки (без условий про цену). */
+function shortServiceArea(value?: string | null): string {
+  if (!value) return 'Минск и Минский район'
+  const firstSentence = value.split(/(?<=\.)\s+/)[0]?.trim() || value.trim()
+  if (/50\s*руб|минимальн/i.test(firstSentence)) {
+    return 'Минск и Минский район'
+  }
+  return firstSentence
+    .replace(/\bр-н\.?/gi, 'район')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
 export function TrustStrip({ rating, reviewCount, workHours, serviceArea }: TrustStripProps) {
   const items = [
     rating && reviewCount
@@ -38,7 +51,7 @@ export function TrustStrip({ rating, reviewCount, workHours, serviceArea }: Trus
       : { label: 'Оценка', value: 'По отзывам' },
     { label: 'Мин. выезд', value: minVisitNoteShort },
     { label: 'Режим', value: workHours || 'Пн–Вс 8:00–22:00' },
-    { label: 'Зона', value: serviceArea || 'Минск и Минский р-н' },
+    { label: 'Зона', value: shortServiceArea(serviceArea) },
   ]
 
   return (
