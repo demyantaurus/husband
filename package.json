@@ -14,6 +14,7 @@
     "generate:importmap": "payload generate:importmap",
     "seed": "tsx scripts/seed.ts",
     "seed:posts": "tsx scripts/seed-posts.ts",
+    "seed:blog-covers": "tsx scripts/seed-blog-covers.ts",
     "seed:prices": "tsx scripts/update-service-prices.ts",
     "seed:services": "tsx scripts/seed-service-content.ts",
     "test:telegram": "tsx scripts/test-telegram.ts",
