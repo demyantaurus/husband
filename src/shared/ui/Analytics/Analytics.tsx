@@ -1,8 +1,15 @@
 import Script from 'next/script'
 
+import { GaPageViews } from './GaPageViews'
+
 export function Analytics() {
-  const yandexId = process.env.NEXT_PUBLIC_YANDEX_METRIKA_ID
-  const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID
+  const yandexId = process.env.NEXT_PUBLIC_YANDEX_METRIKA_ID?.trim()
+  /** GA4 `G-…` or Google tag / GTM `GTM-…` from Google’s install snippet. */
+  const googleTagId =
+    process.env.NEXT_PUBLIC_GTM_ID?.trim() ||
+    process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim()
+
+  if (!yandexId && !googleTagId) return null
 
   return (
     <>
@@ -17,18 +24,20 @@ export function Analytics() {
         `}</Script>
       ) : null}
 
-      {gaId ? (
+      {googleTagId ? (
         <>
+          {/* Google tag (gtag.js) — supports G-… and GTM-… */}
           <Script
-            src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
+            src={`https://www.googletagmanager.com/gtag/js?id=${googleTagId}`}
             strategy="afterInteractive"
           />
-          <Script id="ga4" strategy="afterInteractive">{`
+          <Script id="google-tag" strategy="afterInteractive">{`
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
-            gtag('config', ${JSON.stringify(gaId)});
+            gtag('config', ${JSON.stringify(googleTagId)}, { send_page_view: false });
           `}</Script>
+          <GaPageViews measurementId={googleTagId} />
         </>
       ) : null}
     </>
