@@ -75,7 +75,8 @@ export default buildConfig({
   },
   db: postgresAdapter({
     pool: {
-      connectionString: process.env.DATABASE_URI || '',
+      // Vercel/Neon often use DATABASE_URL; local/docker use DATABASE_URI.
+      connectionString: process.env.DATABASE_URI || process.env.DATABASE_URL || '',
     },
     // Only when explicitly requested – interactive Drizzle prompts hang headless runs
     push: process.env.PAYLOAD_PUSH_SCHEMA === 'true',
