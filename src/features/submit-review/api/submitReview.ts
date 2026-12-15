@@ -5,6 +5,7 @@ import { headers } from 'next/headers'
 import { upsertCustomerFromLead } from '@/entities/customer/api/upsertCustomer'
 import { hasCustomerOrders } from '@/entities/lead/api/hasCustomerOrders'
 import { getPayloadClient } from '@/shared/api/payload'
+import { guardPublicForm } from '@/shared/lib/anti-bot'
 import { rateLimit } from '@/shared/lib/rate-limit'
 import { sanitizePlainText } from '@/shared/lib/sanitize-text'
 
@@ -18,6 +19,7 @@ const NO_ORDER_MESSAGE =
   'Отзыв могут оставить только клиенты, которые уже пользовались нашими услугами. По этому телефону заявок не найдено. Если ошиблись номером — проверьте и попробуйте снова или позвоните нам.'
 
 export async function submitReview(raw: unknown): Promise<SubmitReviewResult> {
+  const body = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>
   const parsed = reviewSchema.safeParse(raw)
 
   if (!parsed.success) {
@@ -30,9 +32,11 @@ export async function submitReview(raw: unknown): Promise<SubmitReviewResult> {
 
   const data = parsed.data
 
-  if (data.website) {
-    return { ok: true }
-  }
+  const blocked = await guardPublicForm({
+    honeypot: data.website,
+    challenge: body.challenge,
+  })
+  if (blocked) return blocked
 
   const headerStore = await headers()
   const ip =

@@ -4,6 +4,7 @@ import { headers } from 'next/headers'
 
 import { normalizePromoCode } from '@/entities/promo/lib/generatePromoCode'
 import { getPayloadClient } from '@/shared/api/payload'
+import { guardPublicForm } from '@/shared/lib/anti-bot'
 import { rateLimit } from '@/shared/lib/rate-limit'
 import { sanitizePlainText } from '@/shared/lib/sanitize-text'
 import {
@@ -40,9 +41,11 @@ export async function submitLead(formData: FormData): Promise<SubmitLeadResult> 
 
   const data = parsed.data
 
-  if (data.website) {
-    return { ok: true }
-  }
+  const blocked = await guardPublicForm({
+    honeypot: data.website,
+    challenge: formData.get('challenge'),
+  })
+  if (blocked) return blocked
 
   const headerStore = await headers()
   const ip =

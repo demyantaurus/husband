@@ -26,6 +26,7 @@ const reviewFields = {
     .max(2000, 'Слишком длинный отзыв'),
   rating: z.coerce.number().int().min(1, 'Выберите оценку').max(5, 'Максимум 5★'),
   sourcePage: z.string().max(200).optional().or(z.literal('')),
+  /** Honeypot — must stay empty in the browser. */
   website: z.string().max(0).optional().or(z.literal('')),
 }
 
@@ -34,9 +35,11 @@ export const reviewFormSchema = z.object({
   agree: legalAgreeField,
 })
 
+/** Server schema: honeypot may be filled by bots (handled after parse). */
 export const reviewSchema = z
   .object({
     ...reviewFields,
+    website: z.string().optional().or(z.literal('')),
     agree: legalAgreeServerField,
   })
   .transform((data) => ({

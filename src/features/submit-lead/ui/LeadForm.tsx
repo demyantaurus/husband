@@ -10,8 +10,9 @@ import {
   readStoredPromo,
   subscribeStoredPromo,
 } from '@/features/nail-promo'
-import { isValidByPhone, normalizeByPhone } from '@/shared/lib/phone-by'
 import { cn } from '@/shared/lib/cn'
+import { isValidByPhone, normalizeByPhone } from '@/shared/lib/phone-by'
+import { useAntiBot } from '@/shared/lib/use-anti-bot'
 import { Button } from '@/shared/ui/Button'
 import { LegalConsent } from '@/shared/ui/LegalConsent'
 import { PhoneField } from '@/shared/ui/PhoneField'
@@ -59,6 +60,8 @@ export function LeadForm({
   const [pending, startTransition] = useTransition()
   const [serverError, setServerError] = useState<string | null>(null)
   const [done, setDone] = useState(false)
+  const { ready: challengeReady, take: takeChallenge, refresh: refreshChallenge } =
+    useAntiBot()
   const {
     photos,
     photoError,
@@ -124,22 +127,23 @@ export function LeadForm({
     setServerError(null)
     clearPhotoError()
 
-    const formData = new FormData()
-    formData.set('name', values.name)
-    formData.set('phone', normalizeByPhone(values.phone) || values.phone)
-    formData.set('message', values.message || '')
-    formData.set('address', values.address || '')
-    formData.set('serviceId', serviceId || values.serviceId || '')
-    formData.set('sourcePage', sourcePage)
-    formData.set('promoCode', values.promoCode || '')
-    formData.set('website', values.website || '')
-    formData.set('agree', values.agree ? 'true' : 'false')
-
-    for (const item of photos) {
-      formData.append('photos', item.file)
-    }
-
     startTransition(async () => {
+      const formData = new FormData()
+      formData.set('name', values.name)
+      formData.set('phone', normalizeByPhone(values.phone) || values.phone)
+      formData.set('message', values.message || '')
+      formData.set('address', values.address || '')
+      formData.set('serviceId', serviceId || values.serviceId || '')
+      formData.set('sourcePage', sourcePage)
+      formData.set('promoCode', values.promoCode || '')
+      formData.set('website', values.website || '')
+      formData.set('agree', values.agree ? 'true' : 'false')
+      formData.set('challenge', await takeChallenge())
+
+      for (const item of photos) {
+        formData.append('photos', item.file)
+      }
+
       const result = await submitLead(formData)
 
       if (!result.ok) {
@@ -148,6 +152,7 @@ export function LeadForm({
           setError('promoCode', { type: 'server', message: promoErrors[0] })
         }
         setServerError(result.error)
+        void refreshChallenge()
         return
       }
 
@@ -287,9 +292,9 @@ export function LeadForm({
 
       <Button
         type="submit"
-        disabled={pending || !canSubmit}
+        disabled={pending || !canSubmit || !challengeReady}
         className={styles.submit}
-        aria-disabled={pending || !canSubmit}
+        aria-disabled={pending || !canSubmit || !challengeReady}
       >
         {pending ? <RunningPersonLoader label="Отправляем заявку" /> : 'Оставить заявку'}
       </Button>

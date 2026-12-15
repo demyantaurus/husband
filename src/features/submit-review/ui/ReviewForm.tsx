@@ -5,6 +5,7 @@ import { useState, useTransition } from 'react'
 import { useForm } from 'react-hook-form'
 
 import { cn } from '@/shared/lib/cn'
+import { useAntiBot } from '@/shared/lib/use-anti-bot'
 import { Button } from '@/shared/ui/Button'
 import { LegalConsent } from '@/shared/ui/LegalConsent'
 import { PhoneField } from '@/shared/ui/PhoneField'
@@ -25,6 +26,8 @@ export function ReviewForm({ sourcePage = '/reviews', className }: ReviewFormPro
   const [pending, startTransition] = useTransition()
   const [serverError, setServerError] = useState<string | null>(null)
   const [done, setDone] = useState(false)
+  const { ready: challengeReady, take: takeChallenge, refresh: refreshChallenge } =
+    useAntiBot()
 
   const {
     register,
@@ -63,10 +66,12 @@ export function ReviewForm({ sourcePage = '/reviews', className }: ReviewFormPro
         sourcePage,
         website: values.website,
         agree: values.agree,
+        challenge: await takeChallenge(),
       })
 
       if (!result.ok) {
         setServerError(result.error)
+        void refreshChallenge()
         return
       }
 
@@ -189,7 +194,12 @@ export function ReviewForm({ sourcePage = '/reviews', className }: ReviewFormPro
         </p>
       ) : null}
 
-      <Button type="submit" disabled={pending || !agree} className={styles.submit}>
+      <Button
+        type="submit"
+        disabled={pending || !agree || !challengeReady}
+        className={styles.submit}
+        aria-disabled={pending || !agree || !challengeReady}
+      >
         {pending ? <RunningPersonLoader label="Отправляем отзыв" /> : 'Отправить отзыв'}
       </Button>
     </form>
