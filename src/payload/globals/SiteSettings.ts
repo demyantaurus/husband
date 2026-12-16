@@ -115,5 +115,68 @@ export const SiteSettings: GlobalConfig = {
         },
       ],
     },
+    {
+      type: 'group',
+      name: 'loyaltyDiscount',
+      label: 'Накопительные скидки',
+      admin: {
+        description:
+          'Скидка постоянным клиентам по числу закрытых (статус «Завершена») заказов. На заявке берётся большая из промокода и накопительной.',
+      },
+      fields: [
+        {
+          name: 'enabled',
+          type: 'checkbox',
+          label: 'Включено',
+          defaultValue: true,
+        },
+        {
+          name: 'tiers',
+          type: 'array',
+          label: 'Пороги скидок',
+          labels: {
+            singular: 'Порог',
+            plural: 'Пороги',
+          },
+          admin: {
+            description:
+              'Например: от 3 закрытых → 5%, от 5 → 7%, от 10 → 10%. Учитывается наибольший подходящий порог.',
+            initCollapsed: false,
+          },
+          fields: [
+            {
+              name: 'minClosedOrders',
+              type: 'number',
+              label: 'Закрытых заказов от',
+              required: true,
+              min: 1,
+              defaultValue: 3,
+              admin: {
+                step: 1,
+                width: '50%',
+              },
+            },
+            {
+              name: 'discountPercent',
+              type: 'number',
+              label: 'Скидка, %',
+              required: true,
+              min: 1,
+              max: 100,
+              defaultValue: 5,
+              admin: {
+                step: 1,
+                width: '50%',
+              },
+            },
+          ],
+          defaultValue: [
+            { minClosedOrders: 3, discountPercent: 5 },
+            { minClosedOrders: 5, discountPercent: 7 },
+            { minClosedOrders: 10, discountPercent: 10 },
+          ],
+        },
+      ],
+    },
   ],
 }

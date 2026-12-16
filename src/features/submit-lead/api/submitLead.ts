@@ -111,6 +111,7 @@ export async function submitLead(formData: FormData): Promise<SubmitLeadResult> 
           and: [
             { code: { equals: normalizedPromo } },
             { status: { equals: 'unused' } },
+            { lead: { equals: null } },
           ],
         },
         limit: 1,
@@ -120,8 +121,10 @@ export async function submitLead(formData: FormData): Promise<SubmitLeadResult> 
       if (!preview.docs[0]) {
         return {
           ok: false,
-          error: 'Промокод недействителен или уже использован',
-          fieldErrors: { promoCode: ['Промокод недействителен или уже использован'] },
+          error: 'Промокод недействителен, уже привязан к заявке или использован',
+          fieldErrors: {
+            promoCode: ['Промокод недействителен, уже привязан к заявке или использован'],
+          },
         }
       }
     }

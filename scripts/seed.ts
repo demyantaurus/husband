@@ -200,6 +200,14 @@ async function seed() {
       serviceArea:
         "Минск и Минский р-н. Минимальная стоимость выезда по г. Минску — 50 руб., по Минскому району уточняйте индивидуально. Также при необходимости оговаривается поездка в магазин за материалами.",
       telegram: "@masterna_chas_bot",
+      loyaltyDiscount: {
+        enabled: true,
+        tiers: [
+          { minClosedOrders: 3, discountPercent: 5 },
+          { minClosedOrders: 5, discountPercent: 7 },
+          { minClosedOrders: 10, discountPercent: 10 },
+        ],
+      },
     },
   });
 

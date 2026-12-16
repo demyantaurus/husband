@@ -126,6 +126,7 @@ export const notifyLeadTelegramHook: CollectionAfterChangeHook = async ({
       photoCount,
       promoCode: doc.promoCode || null,
       discountPercent: doc.discountPercent ?? null,
+      discountSource: doc.discountSource ?? null,
       quotedPrice: doc.quotedPrice ?? null,
       discountAmount: doc.discountAmount ?? null,
       finalAmount: doc.finalAmount ?? null,

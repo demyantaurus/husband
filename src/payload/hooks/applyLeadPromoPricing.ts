@@ -1,14 +1,20 @@
-import type {
-  CollectionAfterChangeHook,
-  CollectionBeforeChangeHook,
-  Payload,
+import {
+  APIError,
+  type CollectionAfterChangeHook,
+  type CollectionBeforeChangeHook,
+  type Payload,
 } from 'payload'
 
+import { countClosedOrdersForCustomer } from '@/entities/customer/api/upsertCustomer'
 import {
   calcDiscountAmount,
   calcFinalAmount,
 } from '@/entities/promo/lib/calcDiscount'
 import { normalizePromoCode } from '@/entities/promo/lib/generatePromoCode'
+import {
+  resolveLoyaltyDiscountPercent,
+  type LoyaltyTier,
+} from '@/entities/promo/lib/loyaltyDiscount'
 
 type PromoDoc = {
   id: number
@@ -16,6 +22,7 @@ type PromoDoc = {
   discountPercent: number
   status?: string | null
   lead?: number | { id: number } | null
+  orderNumber?: string | null
 }
 
 function promoLeadId(promo: PromoDoc): number | null {
@@ -57,8 +64,110 @@ async function findPromoById(payload: Payload, id: number): Promise<PromoDoc | n
   }
 }
 
+/** Promo already reserved/used by another lead → one code = one order. */
+function assertPromoAvailableForLead(promo: PromoDoc, leadId: number | null) {
+  const attachedLeadId = promoLeadId(promo)
+  if (attachedLeadId != null && leadId != null && attachedLeadId === leadId) {
+    return
+  }
+  if (attachedLeadId != null && (leadId == null || attachedLeadId !== leadId)) {
+    throw new APIError(
+      `Промокод ${promo.code} уже привязан к другой заявке`,
+      400,
+      undefined,
+      true,
+    )
+  }
+  if (promo.status === 'used') {
+    throw new APIError(
+      `Промокод ${promo.code} уже использован`,
+      400,
+      undefined,
+      true,
+    )
+  }
+}
+
+async function releasePromoIfUnused(
+  payload: Payload,
+  promoId: number,
+  leadId: number,
+) {
+  try {
+    const promo = await findPromoById(payload, promoId)
+    if (!promo) return
+    if (promoLeadId(promo) !== leadId) return
+    if (promo.status === 'used') return
+
+    await payload.update({
+      collection: 'promo-codes',
+      id: promoId,
+      overrideAccess: true,
+      data: {
+        lead: null,
+        orderNumber: null,
+        status: 'unused',
+        usedAt: null,
+      },
+      context: { skipPromoHook: true },
+    })
+  } catch (error) {
+    payload.logger.error({ err: error, msg: 'Failed to release promo from lead' })
+  }
+}
+
+async function resolveLoyaltyPercentForLead(
+  payload: Payload,
+  customerId: number | null,
+  leadId: number | null,
+): Promise<number> {
+  if (customerId == null) return 0
+
+  try {
+    const settings = await payload.findGlobal({
+      slug: 'site-settings',
+      depth: 0,
+      overrideAccess: true,
+    })
+    const loyalty = settings?.loyaltyDiscount as
+      | { enabled?: boolean | null; tiers?: LoyaltyTier[] | null }
+      | null
+      | undefined
+
+    if (!loyalty?.enabled) return 0
+
+    const closed = await countClosedOrdersForCustomer(payload, customerId, leadId)
+    return resolveLoyaltyDiscountPercent(closed, loyalty.tiers)
+  } catch (error) {
+    payload.logger.error({ err: error, msg: 'Failed to resolve loyalty discount' })
+    return 0
+  }
+}
+
+function applyEffectiveDiscount(
+  data: Record<string, unknown>,
+  promoPercent: number,
+  loyaltyPercent: number,
+) {
+  const promoPct = Math.max(0, Number(promoPercent) || 0)
+  const loyaltyPct = Math.max(0, Number(loyaltyPercent) || 0)
+  const effective = Math.max(promoPct, loyaltyPct)
+
+  data.loyaltyDiscountPercent = loyaltyPct
+  data.discountPercent = effective
+
+  if (effective <= 0) {
+    data.discountSource = 'none'
+  } else if (promoPct >= loyaltyPct && promoPct > 0) {
+    data.discountSource = 'promo'
+  } else {
+    data.discountSource = 'loyalty'
+  }
+}
+
 /**
- * Attach promo to lead and recalculate discount / final price from quotedPrice.
+ * Attach promo to lead, apply loyalty tiers, recalculate discount / final price.
+ * Promo is reserved on attach; marked used when lead status → done.
  */
 export const applyLeadPromoPricing: CollectionBeforeChangeHook = async ({
   data,
@@ -74,6 +183,10 @@ export const applyLeadPromoPricing: CollectionBeforeChangeHook = async ({
   const leadId =
     operation === 'update' && originalDoc?.id != null ? Number(originalDoc.id) : null
 
+  const customerId =
+    relationId(data.customer) ??
+    (operation === 'update' ? relationId(originalDoc?.customer) : null)
+
   const codeFromData =
     typeof data.promoCode === 'string' ? normalizePromoCode(data.promoCode) : null
   const codeFromOriginal =
@@ -83,82 +196,86 @@ export const applyLeadPromoPricing: CollectionBeforeChangeHook = async ({
   const rawCode =
     codeFromData !== null ? codeFromData : operation === 'update' ? codeFromOriginal : ''
 
-  const incomingPromoId =
-    data.promo !== undefined ? relationId(data.promo) : relationId(originalDoc?.promo)
+  const clearingPromo =
+    data.promoCode === '' ||
+    data.promoCode === null ||
+    data.promo === null
 
-  let promo: PromoDoc | null = null
+  const previousPromoId = relationId(originalDoc?.promo)
+  let promoPercent = 0
 
-  try {
-    if (rawCode) {
-      promo = await findPromoByCode(payload, rawCode)
-    } else if (incomingPromoId != null) {
-      promo = await findPromoById(payload, incomingPromoId)
-    }
-  } catch (error) {
-    payload.logger.error({ err: error, msg: 'Failed to resolve promo for lead' })
-  }
-
-  if (promo) {
-    const attachedToOther =
-      promo.status === 'used' &&
-      promoLeadId(promo) != null &&
-      leadId != null &&
-      promoLeadId(promo) !== leadId
-
-    const alreadyOurs =
-      relationId(originalDoc?.promo) === promo.id ||
-      normalizePromoCode(String(originalDoc?.promoCode || '')) === promo.code
-
-    if (attachedToOther && !alreadyOurs) {
-      data.promoCode = promo.code
-      data.promo = null
-      data.discountPercent = 0
-      data.discountAmount = 0
-      const base = Number(data.quotedPrice ?? originalDoc?.quotedPrice)
-      if (Number.isFinite(base) && base >= 0) {
-        data.finalAmount = calcFinalAmount(base, 0)
-      }
-      return data
-    }
-
-    data.promoCode = promo.code
-    data.promo = promo.id
-    data.discountPercent = Number(promo.discountPercent) || 0
-
-    const needsMark =
-      promo.status !== 'used' ||
-      promoLeadId(promo) == null ||
-      (leadId != null && promoLeadId(promo) !== leadId)
-
-    if (needsMark && leadId != null) {
-      try {
-        await payload.update({
-          collection: 'promo-codes',
-          id: promo.id,
-          overrideAccess: true,
-          data: {
-            status: 'used',
-            usedAt: new Date().toISOString(),
-            lead: leadId,
-          },
-          context: { skipPromoHook: true },
-        })
-      } catch (error) {
-        payload.logger.error({ err: error, msg: 'Failed to mark promo used for lead' })
-      }
-    }
-  } else if (data.promoCode === '' || data.promoCode === null) {
+  if (clearingPromo && !rawCode) {
     data.promo = null
-    data.discountPercent = 0
-  } else if (data.discountPercent == null && originalDoc?.discountPercent != null) {
-    data.discountPercent = originalDoc.discountPercent
+    data.promoCode = null
+    if (previousPromoId != null && leadId != null) {
+      await releasePromoIfUnused(payload, previousPromoId, leadId)
+    }
+  } else {
+    const incomingPromoId =
+      data.promo !== undefined ? relationId(data.promo) : relationId(originalDoc?.promo)
+
+    let promo: PromoDoc | null = null
+
+    try {
+      if (rawCode) {
+        promo = await findPromoByCode(payload, rawCode)
+      } else if (incomingPromoId != null) {
+        promo = await findPromoById(payload, incomingPromoId)
+      }
+    } catch (error) {
+      payload.logger.error({ err: error, msg: 'Failed to resolve promo for lead' })
+    }
+
+    if (rawCode && !promo) {
+      throw new APIError(
+        `Промокод ${rawCode} не найден`,
+        400,
+        undefined,
+        true,
+      )
+    }
+
+    if (promo) {
+      assertPromoAvailableForLead(promo, leadId)
+
+      if (previousPromoId != null && previousPromoId !== promo.id && leadId != null) {
+        await releasePromoIfUnused(payload, previousPromoId, leadId)
+      }
+
+      data.promoCode = promo.code
+      data.promo = promo.id
+      promoPercent = Number(promo.discountPercent) || 0
+
+      if (leadId != null) {
+        const orderNumber =
+          (typeof data.orderNumber === 'string' && data.orderNumber) ||
+          (typeof originalDoc?.orderNumber === 'string' && originalDoc.orderNumber) ||
+          null
+
+        try {
+          await payload.update({
+            collection: 'promo-codes',
+            id: promo.id,
+            overrideAccess: true,
+            data: {
+              lead: leadId,
+              orderNumber,
+              status: promo.status === 'used' ? 'used' : 'unused',
+            },
+            context: { skipPromoHook: true },
+          })
+        } catch (error) {
+          payload.logger.error({ err: error, msg: 'Failed to link promo to lead' })
+        }
+      }
+    }
   }
 
-  const discountPercent = Number(
-    data.discountPercent ?? originalDoc?.discountPercent ?? 0,
-  )
+  const loyaltyPercent = await resolveLoyaltyPercentForLead(payload, customerId, leadId)
+  applyEffectiveDiscount(data, promoPercent, loyaltyPercent)
 
-  // Always recompute money fields from the effective base price + %.
+  const discountPercent = Number(data.discountPercent) || 0
+
   if (data.quotedPrice === null) {
     data.discountAmount = null
     data.finalAmount = null
@@ -171,8 +288,8 @@ export const applyLeadPromoPricing: CollectionBeforeChangeHook = async ({
     } else {
       const basePrice = Number(baseRaw)
       if (Number.isFinite(basePrice) && basePrice >= 0) {
-        data.discountAmount = calcDiscountAmount(basePrice, discountPercent || 0)
-        data.finalAmount = calcFinalAmount(basePrice, discountPercent || 0)
+        data.discountAmount = calcDiscountAmount(basePrice, discountPercent)
+        data.finalAmount = calcFinalAmount(basePrice, discountPercent)
       }
     }
   }
@@ -180,7 +297,7 @@ export const applyLeadPromoPricing: CollectionBeforeChangeHook = async ({
   return data
 }
 
-/** After create: link promo.lead to the new lead id. */
+/** After create: bind lead + order number to promo (still unused until lead is done). */
 export const linkPromoAfterLeadCreate: CollectionAfterChangeHook = async ({
   doc,
   req,
@@ -189,6 +306,74 @@ export const linkPromoAfterLeadCreate: CollectionAfterChangeHook = async ({
 }) => {
   if (context?.skipPromoHook) return doc
   if (operation !== 'create') return doc
+
+  const promoId = relationId(doc.promo)
+  if (promoId == null) return doc
+
+  const payload = req.payload
+  const leadId = Number(doc.id)
+
+  try {
+    const promo = await findPromoById(payload, promoId)
+    if (!promo) return doc
+
+    const attached = promoLeadId(promo)
+    if (attached != null && attached !== leadId) {
+      payload.logger.error({
+        msg: 'Promo already linked to another lead on create; clearing from this lead',
+        promoId,
+        attached,
+        leadId,
+      })
+      await payload.update({
+        collection: 'leads',
+        id: leadId,
+        overrideAccess: true,
+        data: {
+          promo: null,
+          promoCode: null,
+          discountPercent: 0,
+          discountAmount: null,
+          finalAmount:
+            doc.quotedPrice != null && Number.isFinite(Number(doc.quotedPrice))
+              ? Number(doc.quotedPrice)
+              : null,
+        },
+        context: { skipPromoHook: true, skipTelegramHook: true, skipHistoryHook: true },
+      })
+      return doc
+    }
+
+    await payload.update({
+      collection: 'promo-codes',
+      id: promoId,
+      overrideAccess: true,
+      data: {
+        lead: leadId,
+        orderNumber: doc.orderNumber || null,
+        status: 'unused',
+        usedAt: null,
+      },
+      context: { skipPromoHook: true },
+    })
+  } catch (error) {
+    payload.logger.error({ err: error, msg: 'Failed to link promo to new lead' })
+  }
+
+  return doc
+}
+
+/** When lead is closed (done), mark linked promo as used. */
+export const markPromoUsedOnLeadDone: CollectionAfterChangeHook = async ({
+  doc,
+  previousDoc,
+  req,
+  context,
+}) => {
+  if (context?.skipPromoHook) return doc
+  if (doc.status !== 'done') return doc
+  if (previousDoc?.status === 'done') return doc
+
   const promoId = relationId(doc.promo)
   if (promoId == null) return doc
 
@@ -201,11 +386,12 @@ export const linkPromoAfterLeadCreate: CollectionAfterChangeHook = async ({
         status: 'used',
         usedAt: new Date().toISOString(),
         lead: doc.id,
+        orderNumber: doc.orderNumber || null,
       },
       context: { skipPromoHook: true },
     })
   } catch (error) {
-    req.payload.logger.error({ err: error, msg: 'Failed to link promo to new lead' })
+    req.payload.logger.error({ err: error, msg: 'Failed to mark promo used on lead done' })
   }
 
   return doc

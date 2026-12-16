@@ -10,9 +10,17 @@ export const PromoCodes: CollectionConfig = {
   },
   admin: {
     useAsTitle: 'code',
-    defaultColumns: ['code', 'discountPercent', 'status', 'usedAt', 'createdAt'],
+    defaultColumns: [
+      'code',
+      'discountPercent',
+      'status',
+      'orderNumber',
+      'lead',
+      'usedAt',
+      'createdAt',
+    ],
     description:
-      'Промокоды из игры «забей гвоздь» на главной. Размер скидки задаётся в «Настройки сайта».',
+      'Один промокод — одна заявка. При создании заявки код привязывается к номеру заказа; статус «Использован» — когда заявку закрыли.',
     group: 'Клиенты',
   },
   access: {
@@ -56,6 +64,8 @@ export const PromoCodes: CollectionConfig = {
       ],
       admin: {
         position: 'sidebar',
+        description:
+          '«Использован» ставится автоматически при статусе заявки «Завершена»',
       },
     },
     {
@@ -69,12 +79,22 @@ export const PromoCodes: CollectionConfig = {
       },
     },
     {
+      name: 'orderNumber',
+      type: 'text',
+      label: 'Номер заявки',
+      index: true,
+      admin: {
+        readOnly: true,
+        description: 'Подставляется при привязке к заявке',
+      },
+    },
+    {
       name: 'lead',
       type: 'relationship',
       relationTo: 'leads',
       label: 'Заявка',
       admin: {
-        description: 'Заявка, в которой применили промокод',
+        description: 'Одна заявка на промокод. Заполняется при создании заявки с этим кодом',
       },
     },
     {

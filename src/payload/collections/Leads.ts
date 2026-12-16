@@ -6,6 +6,7 @@ import { authenticated } from '../access'
 import {
   applyLeadPromoPricing,
   linkPromoAfterLeadCreate,
+  markPromoUsedOnLeadDone,
 } from '../hooks/applyLeadPromoPricing'
 import { notifyLeadTelegramHook } from '../hooks/notifyLeadTelegram'
 import { recordLeadHistory } from '../hooks/recordLeadHistory'
@@ -48,6 +49,7 @@ export const Leads: CollectionConfig = {
     afterChange: [
       async (args) => {
         await linkPromoAfterLeadCreate(args)
+        await markPromoUsedOnLeadDone(args)
         if (!args.context?.skipCustomerHook) {
           await syncLeadCustomerAfterChange(args)
         }
@@ -209,7 +211,7 @@ export const Leads: CollectionConfig = {
               min: 0,
               max: 100,
               admin: {
-                description: 'Подставляется из промокода',
+                description: 'Большая из промокода и накопительной',
                 width: '33%',
                 step: 1,
                 readOnly: true,
@@ -236,29 +238,55 @@ export const Leads: CollectionConfig = {
           type: 'row',
           fields: [
             {
+              name: 'loyaltyDiscountPercent',
+              type: 'number',
+              label: 'Накопительная, %',
+              min: 0,
+              max: 100,
+              admin: {
+                description: 'По числу закрытых заказов заказчика',
+                width: '33%',
+                step: 1,
+                readOnly: true,
+              },
+            },
+            {
+              name: 'discountSource',
+              type: 'select',
+              label: 'Источник скидки',
+              options: [
+                { label: 'Нет', value: 'none' },
+                { label: 'Промокод', value: 'promo' },
+                { label: 'Накопительная', value: 'loyalty' },
+              ],
+              admin: {
+                width: '33%',
+                readOnly: true,
+              },
+            },
+            {
               name: 'finalAmount',
               type: 'number',
               label: 'К оплате со скидкой, руб.',
               min: 0,
               admin: {
                 description: 'Цена до скидки − сумма скидки',
-                width: '50%',
+                width: '34%',
                 step: 0.01,
                 readOnly: true,
               },
             },
-            {
-              name: 'actualAmount',
-              type: 'number',
-              label: 'Факт оплачено, руб.',
-              min: 0,
-              admin: {
-                description: 'Обязательно для статуса «Завершена»',
-                width: '50%',
-                step: 1,
-              },
-            },
           ],
+        },
+        {
+          name: 'actualAmount',
+          type: 'number',
+          label: 'Факт оплачено, руб.',
+          min: 0,
+          admin: {
+            description: 'Обязательно для статуса «Завершена»',
+            step: 1,
+          },
         },
       ],
     },

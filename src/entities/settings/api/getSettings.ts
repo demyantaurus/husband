@@ -18,6 +18,14 @@ const defaultSiteSettings = {
     discountPercent: 10,
     hitsRequired: 5,
   },
+  loyaltyDiscount: {
+    enabled: true,
+    tiers: [
+      { minClosedOrders: 3, discountPercent: 5 },
+      { minClosedOrders: 5, discountPercent: 7 },
+      { minClosedOrders: 10, discountPercent: 10 },
+    ],
+  },
 };
 
 const defaultSeo = {

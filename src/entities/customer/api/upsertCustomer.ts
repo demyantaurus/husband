@@ -1,4 +1,4 @@
-import type { Payload } from 'payload'
+import type { Payload, Where } from 'payload'
 
 import { normalizeByPhone } from '@/shared/lib/phone-by'
 import { phoneMatchKey, phonesMatch } from '@/shared/lib/phone-match'
@@ -55,6 +55,7 @@ export async function upsertCustomerFromLead(
       name,
       status: 'regular',
       orderCount: 0,
+      closedOrderCount: 0,
       reviewCount: 0,
     },
     overrideAccess: true,
@@ -91,12 +92,21 @@ export async function refreshCustomerStats(
 ): Promise<void> {
   const id = typeof customerId === 'string' ? Number(customerId) || customerId : customerId
 
-  const [leads, reviews] = await Promise.all([
+  const [leads, closed, reviews] = await Promise.all([
     payload.find({
       collection: 'leads',
       where: { customer: { equals: id } },
       sort: '-createdAt',
       limit: 1000,
+      depth: 0,
+      overrideAccess: true,
+    }),
+    payload.find({
+      collection: 'leads',
+      where: {
+        and: [{ customer: { equals: id } }, { status: { equals: 'done' } }],
+      },
+      limit: 1,
       depth: 0,
       overrideAccess: true,
     }),
@@ -114,6 +124,7 @@ export async function refreshCustomerStats(
     id,
     data: {
       orderCount: leads.totalDocs,
+      closedOrderCount: closed.totalDocs,
       reviewCount: reviews.totalDocs,
       lastOrderAt: leads.docs[0]?.createdAt || null,
     },
@@ -121,6 +132,34 @@ export async function refreshCustomerStats(
     depth: 0,
     context: { skipCustomerStatsHook: true },
   })
+}
+
+/** Closed (done) orders for a customer, optionally excluding one lead id. */
+export async function countClosedOrdersForCustomer(
+  payload: Payload,
+  customerId: string | number,
+  excludeLeadId?: number | null,
+): Promise<number> {
+  const id =
+    typeof customerId === 'string' ? Number(customerId) || customerId : customerId
+
+  const clauses: Where[] = [
+    { customer: { equals: id } },
+    { status: { equals: 'done' } },
+  ]
+  if (excludeLeadId != null) {
+    clauses.push({ id: { not_equals: excludeLeadId } })
+  }
+
+  const result = await payload.find({
+    collection: 'leads',
+    where: { and: clauses },
+    limit: 1,
+    depth: 0,
+    overrideAccess: true,
+  })
+
+  return result.totalDocs
 }
 
 export async function refreshAllCustomerStats(payload: Payload): Promise<number> {

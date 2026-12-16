@@ -45,12 +45,13 @@ export const Customers: CollectionConfig = {
       'phone',
       'status',
       'orderCount',
+      'closedOrderCount',
       'reviewCount',
       'lastOrderAt',
       'updatedAt',
     ],
     description:
-      'Карточки заказчиков: обычный / VIP / чёрный список, история заявок и отзывов.',
+      'Карточки заказчиков: обычный / VIP / чёрный список, история заявок и отзывов. Накопительная скидка — по числу закрытых заказов (настройки сайта).',
     group: 'Клиенты',
   },
   access: {
@@ -151,6 +152,17 @@ export const Customers: CollectionConfig = {
       admin: {
         readOnly: true,
         position: 'sidebar',
+      },
+    },
+    {
+      name: 'closedOrderCount',
+      type: 'number',
+      label: 'Закрытых заказов',
+      defaultValue: 0,
+      admin: {
+        readOnly: true,
+        position: 'sidebar',
+        description: 'Статус «Завершена» — от этого считается накопительная скидка',
       },
     },
     {

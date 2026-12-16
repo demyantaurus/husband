@@ -380,6 +380,10 @@ export interface Customer {
   blacklistReason?: string | null;
   notes?: string | null;
   orderCount?: number | null;
+  /**
+   * Статус «Завершена» — от этого считается накопительная скидка
+   */
+  closedOrderCount?: number | null;
   reviewCount?: number | null;
   lastOrderAt?: string | null;
   /**
@@ -448,13 +452,18 @@ export interface Lead {
    */
   quotedPrice?: number | null;
   /**
-   * Подставляется из промокода
+   * Большая из промокода и накопительной
    */
   discountPercent?: number | null;
   /**
    * Считается автоматически
    */
   discountAmount?: number | null;
+  /**
+   * По числу закрытых заказов заказчика
+   */
+  loyaltyDiscountPercent?: number | null;
+  discountSource?: ('none' | 'promo' | 'loyalty') | null;
   /**
    * Цена до скидки − сумма скидки
    */
@@ -506,7 +515,11 @@ export interface PromoCode {
   status: 'unused' | 'used';
   usedAt?: string | null;
   /**
-   * Заявка, в которой применили промокод
+   * Подставляется при привязке к заявке
+   */
+  orderNumber?: string | null;
+  /**
+   * Одна заявка на промокод. Заполняется при создании заявки с этим кодом
    */
   lead?: (number | null) | Lead;
   /**
@@ -930,6 +943,7 @@ export interface CustomersSelect<T extends boolean = true> {
   blacklistReason?: T;
   notes?: T;
   orderCount?: T;
+  closedOrderCount?: T;
   reviewCount?: T;
   lastOrderAt?: T;
   orders?: T;
@@ -958,6 +972,8 @@ export interface LeadsSelect<T extends boolean = true> {
   quotedPrice?: T;
   discountPercent?: T;
   discountAmount?: T;
+  loyaltyDiscountPercent?: T;
+  discountSource?: T;
   finalAmount?: T;
   actualAmount?: T;
   status?: T;
@@ -987,6 +1003,7 @@ export interface PromoCodesSelect<T extends boolean = true> {
   discountPercent?: T;
   status?: T;
   usedAt?: T;
+  orderNumber?: T;
   lead?: T;
   clientToken?: T;
   updatedAt?: T;
@@ -1094,6 +1111,22 @@ export interface SiteSetting {
      * Сколько раз нужно кликнуть по молотку
      */
     hitsRequired: number;
+  };
+  /**
+   * Скидка постоянным клиентам по числу закрытых (статус «Завершена») заказов. На заявке берётся большая из промокода и накопительной.
+   */
+  loyaltyDiscount: {
+    enabled?: boolean | null;
+    /**
+     * Например: от 3 закрытых → 5%, от 5 → 7%, от 10 → 10%. Учитывается наибольший подходящий порог.
+     */
+    tiers?:
+      | {
+          minClosedOrders: number;
+          discountPercent: number;
+          id?: string | null;
+        }[]
+      | null;
   };
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -1227,6 +1260,18 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         enabled?: T;
         discountPercent?: T;
         hitsRequired?: T;
+      };
+  loyaltyDiscount?:
+    | T
+    | {
+        enabled?: T;
+        tiers?:
+          | T
+          | {
+              minClosedOrders?: T;
+              discountPercent?: T;
+              id?: T;
+            };
       };
   updatedAt?: T;
   createdAt?: T;
