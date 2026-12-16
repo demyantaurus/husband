@@ -1,7 +1,7 @@
 'use client'
 
 import Image, { type ImageProps } from 'next/image'
-import { useState } from 'react'
+import { useCallback, useEffect, useState, type SyntheticEvent } from 'react'
 
 import { cn } from '@/shared/lib/cn'
 
@@ -13,6 +13,12 @@ type ProgressiveImageProps = ImageProps & {
   wrapClassName?: string
 }
 
+function srcKey(src: ImageProps['src']): string {
+  if (typeof src === 'string') return src
+  if (src && typeof src === 'object' && 'src' in src) return String(src.src)
+  return ''
+}
+
 export function ProgressiveImage({
   blurSrc,
   wrapClassName,
@@ -21,7 +27,23 @@ export function ProgressiveImage({
   alt,
   ...rest
 }: ProgressiveImageProps) {
+  const key = srcKey(rest.src)
   const [loaded, setLoaded] = useState(false)
+
+  useEffect(() => {
+    setLoaded(false)
+  }, [key])
+
+  const markLoaded = useCallback(
+    (event?: SyntheticEvent<HTMLImageElement>) => {
+      setLoaded(true)
+      if (event) onLoad?.(event)
+    },
+    [onLoad],
+  )
+
+  // Same URL as LQIP → skip blur overlay (avoids permanent frosted look).
+  const useBlur = Boolean(blurSrc && blurSrc !== key)
 
   return (
     <span className={cn(styles.wrap, wrapClassName, rest.fill && styles.fill)}>
@@ -29,10 +51,10 @@ export function ProgressiveImage({
         className={cn(styles.skeleton, loaded && styles.skeletonGone)}
         aria-hidden="true"
       />
-      {blurSrc ? (
+      {useBlur ? (
         // eslint-disable-next-line @next/next/no-img-element -- tiny LQIP preview only
         <img
-          src={blurSrc}
+          src={blurSrc!}
           alt=""
           aria-hidden="true"
           className={cn(styles.blur, loaded && styles.blurGone)}
@@ -44,8 +66,11 @@ export function ProgressiveImage({
         alt={alt}
         className={cn(styles.image, className, loaded && styles.imageReady)}
         onLoad={(event) => {
+          markLoaded(event)
+        }}
+        onError={() => {
+          // Reveal layout even if the asset 404s (fallback handled upstream).
           setLoaded(true)
-          onLoad?.(event)
         }}
       />
     </span>

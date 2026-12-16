@@ -22,6 +22,22 @@ type AdaptiveImageProps = {
   mobileMaxWidth?: number
 }
 
+/** Payload local disk URLs — not durable on Vercel serverless. */
+function isLocalPayloadMedia(url: string | null): boolean {
+  if (!url) return false
+  try {
+    const path = url.startsWith('http') ? new URL(url).pathname : url
+    return path.startsWith('/api/media') || path.startsWith('/media/')
+  } catch {
+    return false
+  }
+}
+
+function stableSrc(cms: string | null, fallback: string | null): string | null {
+  if (cms && !isLocalPayloadMedia(cms)) return cms
+  return fallback || cms
+}
+
 export function AdaptiveImage({
   media = null,
   mobileMedia = null,
@@ -36,11 +52,10 @@ export function AdaptiveImage({
   mobileFallbackSrc = null,
   mobileMaxWidth = 767,
 }: AdaptiveImageProps) {
-  const desktopSrc = pickMediaUrl(media, prefer) || fallbackSrc
+  const desktopSrc = stableSrc(pickMediaUrl(media, prefer), fallbackSrc)
   const mobileSrc =
-    pickMediaUrl(mobileMedia, mobilePrefer) ||
-    mobileFallbackSrc ||
-    pickMediaUrl(mobileMedia ? mobileMedia : media, 'thumbnail') ||
+    stableSrc(pickMediaUrl(mobileMedia, mobilePrefer), mobileFallbackSrc) ||
+    stableSrc(pickMediaUrl(mobileMedia ? mobileMedia : media, 'thumbnail'), fallbackSrc) ||
     desktopSrc
 
   if (!desktopSrc) {
@@ -50,10 +65,12 @@ export function AdaptiveImage({
   const resolvedAlt = alt || mediaAlt(media, '') || mediaAlt(mobileMedia, '')
   const width = media?.width || mobileMedia?.width || 1200
   const height = media?.height || mobileMedia?.height || 800
-  const blurSrc =
-    pickMediaUrl(media, 'thumbnail') ||
-    pickMediaUrl(mobileMedia, 'thumbnail') ||
-    (desktopSrc !== fallbackSrc ? null : fallbackSrc)
+  // LQIP only from a distinct non-ephemeral thumbnail; never blur the same asset.
+  const thumb = stableSrc(
+    pickMediaUrl(media, 'thumbnail') || pickMediaUrl(mobileMedia, 'thumbnail'),
+    null,
+  )
+  const blurSrc = thumb && thumb !== desktopSrc ? thumb : null
 
   const image = (
     <ProgressiveImage
@@ -66,7 +83,7 @@ export function AdaptiveImage({
       priority={priority}
       className={cn(styles.image, className)}
       wrapClassName={fill ? styles.fillWrap : undefined}
-      blurSrc={blurSrc && blurSrc !== desktopSrc ? blurSrc : null}
+      blurSrc={blurSrc}
     />
   )
 

@@ -51,11 +51,19 @@
 }
 
 .image {
+  position: relative;
+  z-index: 3;
+  /* Stay visible if onLoad never fires (bfcache / already-decoded). */
+  opacity: 1;
+}
+
+/* Only fade-in when we actually use an LQIP blur layer */
+.wrap:has(.blur) .image {
   opacity: 0;
   transition: opacity 320ms ease;
 }
 
-.imageReady {
+.wrap:has(.blur) .imageReady {
   opacity: 1;
 }
 
