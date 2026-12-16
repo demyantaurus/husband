@@ -11,6 +11,7 @@
 | `DATABASE_URI` / `POSTGRES_*` | да | Postgres (в Compose задаётся через `POSTGRES_*`) |
 | `TELEGRAM_BOT_TOKEN` | для заявок | токен BotFather |
 | `TELEGRAM_CHAT_ID` | для заявок | id чата/группы |
+| `CRON_SECRET` | для месячного отчёта | секрет Vercel Cron (`Authorization: Bearer`) |
 | `NEXT_PUBLIC_YANDEX_METRIKA_ID` | нет | Метрика |
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | нет | GA4 |
 

@@ -18,6 +18,7 @@
     "seed:prices": "tsx scripts/update-service-prices.ts",
     "seed:services": "tsx scripts/seed-service-content.ts",
     "test:telegram": "tsx scripts/test-telegram.ts",
+    "telegram:achievements": "tsx scripts/send-monthly-achievements.ts",
     "docker:up": "bash scripts/docker-up.sh -d",
     "docker:up:fg": "bash scripts/docker-up.sh",
     "docker:down": "docker compose down",

@@ -19,6 +19,7 @@ export type LeadTelegramPayload = {
   photoCount?: number;
   promoCode?: string | null;
   discountPercent?: number | null;
+  discountSource?: "none" | "promo" | "loyalty" | null;
   quotedPrice?: number | null;
   discountAmount?: number | null;
   finalAmount?: number | null;
@@ -137,7 +138,13 @@ export function formatLeadTelegramMessage(lead: LeadTelegramPayload): string {
   if (lead.quotedPrice != null && Number.isFinite(Number(lead.quotedPrice))) {
     lines.push(`Цена до скидки: ${lead.quotedPrice} руб.`);
     if (lead.discountAmount != null && Number(lead.discountAmount) > 0) {
-      lines.push(`Скидка: ${lead.discountAmount} руб.`);
+      const source =
+        lead.discountSource === "loyalty"
+          ? " (накопительная)"
+          : lead.discountSource === "promo"
+            ? " (промокод)"
+            : "";
+      lines.push(`Скидка: ${lead.discountAmount} руб.${source}`);
     }
     if (lead.finalAmount != null && Number.isFinite(Number(lead.finalAmount))) {
       lines.push(`К оплате: ${lead.finalAmount} руб.`);
@@ -267,4 +274,37 @@ export async function notifyReviewTelegram(
   review: ReviewTelegramPayload,
 ): Promise<SendTelegramResult> {
   return sendTelegramMessage(formatReviewTelegramMessage(review));
+}
+
+export type MonthlyAchievementsTelegramPayload = {
+  periodLabel: string;
+  received: number;
+  completed: number;
+  completedAmount: number;
+};
+
+function formatRubAmount(value: number): string {
+  return new Intl.NumberFormat("ru-RU", {
+    maximumFractionDigits: 0,
+  }).format(Math.round(value));
+}
+
+/** Monthly CRM digest for Telegram. Title is fixed as «Достижения». */
+export function formatMonthlyAchievementsMessage(
+  stats: MonthlyAchievementsTelegramPayload,
+): string {
+  return [
+    "🏆 Достижения",
+    stats.periodLabel,
+    "",
+    `Поступило заказов: ${stats.received}`,
+    `Выполнено: ${stats.completed}`,
+    `Сумма: ${formatRubAmount(stats.completedAmount)} руб.`,
+  ].join("\n");
+}
+
+export async function notifyMonthlyAchievementsTelegram(
+  stats: MonthlyAchievementsTelegramPayload,
+): Promise<SendTelegramResult> {
+  return sendTelegramMessage(formatMonthlyAchievementsMessage(stats));
 }
