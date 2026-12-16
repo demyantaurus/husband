@@ -1,1 +1,505 @@
-/* Payload admin theme overrides (optional). */
+/* Admin theme – «Мастер на час» / Fixed Today «Бригада» */
+
+@import url('https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@700;800&display=swap');
+
+:root {
+  --brigade-ink: #17222a;
+  --brigade-ink-soft: #1e2a33;
+  --brigade-yellow: #fee600;
+  --brigade-yellow-hover: #fff176;
+  --brigade-page: #f4f7fa;
+  --brigade-line: #e2e8f0;
+  --brigade-muted: #3f4f5f;
+  --brigade-link: #0f5f75;
+
+  /* Cool slate base instead of flat gray */
+  --color-base-0: #ffffff;
+  --color-base-50: #f4f7fa;
+  --color-base-100: #e8eef4;
+  --color-base-150: #dce5ee;
+  --color-base-200: #cfdbe6;
+  --color-base-250: #b9c7d4;
+  --color-base-300: #9aabbb;
+  --color-base-350: #8496a8;
+  --color-base-400: #6e8195;
+  --color-base-450: #5b6f82;
+  --color-base-500: #4a5d6e;
+  --color-base-550: #3f5160;
+  --color-base-600: #354554;
+  --color-base-650: #2c3a47;
+  --color-base-700: #24313c;
+  --color-base-750: #1e2a33;
+  --color-base-800: #17222a;
+  --color-base-850: #121b22;
+  --color-base-900: #0d1419;
+  --color-base-950: #080d11;
+  --color-base-1000: #05080a;
+
+  --font-body: 'Onest', system-ui, sans-serif;
+  --style-radius-s: 8px;
+  --style-radius-m: 10px;
+  --style-radius-l: 14px;
+  --nav-width: 288px;
+}
+
+html {
+  --theme-bg: var(--brigade-page);
+  --theme-input-bg: #ffffff;
+  --theme-text: var(--brigade-ink);
+  --theme-border-color: var(--brigade-line);
+  --theme-success-500: #047857;
+  --theme-error-500: #c2180f;
+}
+
+html[data-theme='dark'] {
+  --brigade-page: #0d1419;
+  --theme-bg: #0d1419;
+  --theme-input-bg: #121b22;
+  --theme-text: #f4f7fa;
+  --theme-border-color: #24313c;
+}
+
+/* ——— Shell ——— */
+
+body {
+  font-family: var(--font-body);
+  letter-spacing: -0.01em;
+}
+
+.template-default__wrap {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--brigade-yellow) 7%, transparent), transparent 180px),
+    var(--theme-bg);
+}
+
+/* ——— Nav (dark utility rail) ——— */
+
+.nav {
+  background: var(--brigade-ink) !important;
+  border-right: 1px solid color-mix(in srgb, #fff 8%, transparent);
+  color: #f8fafc;
+}
+
+.nav a,
+.nav__link,
+.nav .nav__link-label,
+.nav__group-toggle,
+.nav__header,
+.nav__scroll,
+.nav__label {
+  color: #e8eef4 !important;
+}
+
+.nav__link {
+  border-radius: 10px;
+  margin-inline: 0.35rem;
+  padding-block: 0.45rem !important;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.nav__link:hover {
+  background: color-mix(in srgb, #fff 8%, transparent) !important;
+}
+
+.nav__link.active,
+.nav__link[aria-current='page'] {
+  background: color-mix(in srgb, var(--brigade-yellow) 18%, transparent) !important;
+}
+
+.nav__link.active .nav__link-label,
+.nav__link[aria-current='page'] .nav__link-label {
+  color: var(--brigade-yellow) !important;
+  font-weight: 700;
+}
+
+.nav__link-indicator {
+  background: var(--brigade-yellow) !important;
+  width: 3px !important;
+  border-radius: 999px;
+}
+
+.nav__group-label,
+.nav .nav-group__toggle {
+  color: #8fa3b3 !important;
+  font-size: 0.7rem !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-weight: 700 !important;
+}
+
+.nav__controls,
+.nav__footer {
+  border-top: 1px solid color-mix(in srgb, #fff 10%, transparent);
+}
+
+/* ——— Header ——— */
+
+.app-header {
+  backdrop-filter: blur(10px);
+  background: color-mix(in srgb, var(--theme-bg) 86%, transparent) !important;
+  border-bottom: 1px solid var(--theme-border-color);
+}
+
+.app-header__content {
+  gap: 0.75rem;
+}
+
+/* ——— Buttons ——— */
+
+.btn--style-primary,
+.btn.btn--style-primary {
+  background: var(--brigade-yellow) !important;
+  color: var(--brigade-ink) !important;
+  border: none !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.02em;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--brigade-ink) 12%, transparent);
+}
+
+.btn--style-primary:hover,
+.btn.btn--style-primary:hover {
+  background: var(--brigade-yellow-hover) !important;
+  color: var(--brigade-ink) !important;
+}
+
+.btn--style-secondary,
+.btn--style-pill {
+  border-radius: var(--style-radius-m) !important;
+}
+
+/* ——— Cards / lists / fields ——— */
+
+.card,
+.collection-list,
+.table,
+.doc-controls,
+.render-fields,
+.field-type,
+.group-field,
+.array-field,
+.blocks-field,
+.login__form {
+  border-radius: var(--style-radius-l) !important;
+}
+
+.collection-list__wrap,
+.dashboard__card,
+.card {
+  box-shadow: 0 1px 0 rgba(23, 34, 42, 0.04), 0 8px 22px rgba(23, 34, 42, 0.05);
+}
+
+.table thead th {
+  font-weight: 700 !important;
+  color: var(--brigade-muted) !important;
+  text-transform: none;
+  letter-spacing: -0.01em;
+}
+
+.table tbody tr:hover td {
+  background: color-mix(in srgb, var(--brigade-yellow) 10%, transparent) !important;
+}
+
+.field-type input,
+.field-type textarea,
+.field-type select,
+.react-select__control,
+.search-filter__input {
+  border-radius: var(--style-radius-m) !important;
+}
+
+.field-type input:focus,
+.field-type textarea:focus,
+.search-filter__input:focus,
+.react-select__control--is-focused {
+  border-color: var(--brigade-yellow) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brigade-yellow) 42%, transparent) !important;
+}
+
+a:not(.btn):not(.nav__link) {
+  color: var(--brigade-link);
+}
+
+/* ——— Dashboard ——— */
+
+.dashboard {
+  gap: 1.25rem;
+}
+
+.dashboard__label {
+  font-family: 'Unbounded', var(--font-body);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.dashboard__card {
+  border: 1px solid var(--theme-border-color);
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.dashboard__card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--brigade-ink) 16%, var(--brigade-line));
+  box-shadow: 0 12px 28px rgba(23, 34, 42, 0.1);
+}
+
+/* ——— Login ——— */
+
+.login {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, color-mix(in srgb, var(--brigade-yellow) 28%, transparent), transparent),
+    var(--brigade-page);
+}
+
+.login__brand {
+  margin-bottom: 1.5rem;
+}
+
+.login__form {
+  border: 1px solid var(--brigade-line);
+  background: #fff;
+  padding: 1.5rem !important;
+  box-shadow: 0 16px 40px rgba(23, 34, 42, 0.08);
+}
+
+html[data-theme='dark'] .login__form {
+  background: var(--theme-input-bg);
+}
+
+/* ——— Custom widgets ——— */
+
+.brigade-dash {
+  display: grid;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.brigade-dash__hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.35rem;
+  border-radius: var(--style-radius-l);
+  background: var(--brigade-ink);
+  color: #f8fafc;
+  border: 3px solid var(--brigade-yellow);
+}
+
+.brigade-dash__eyebrow {
+  margin: 0 0 0.35rem;
+  color: color-mix(in srgb, var(--brigade-yellow) 88%, #fff);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.brigade-dash__title {
+  margin: 0;
+  font-family: 'Unbounded', var(--font-body);
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.brigade-dash__lead {
+  margin: 0.45rem 0 0;
+  max-width: 38rem;
+  color: #b9c7d4;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.brigade-dash__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.brigade-dash__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  background: var(--brigade-yellow);
+  color: var(--brigade-ink);
+  font-weight: 800;
+  font-size: 0.85rem;
+  letter-spacing: -0.02em;
+  text-decoration: none !important;
+  transition: background-color 140ms ease, transform 140ms ease;
+}
+
+.brigade-dash__chip:hover {
+  background: var(--brigade-yellow-hover);
+  transform: translateY(-1px);
+  color: var(--brigade-ink) !important;
+}
+
+.brigade-dash__chip--ghost {
+  background: color-mix(in srgb, #fff 10%, transparent);
+  color: #f8fafc !important;
+  border: 1px solid color-mix(in srgb, #fff 16%, transparent);
+}
+
+.brigade-dash__chip--ghost:hover {
+  background: color-mix(in srgb, #fff 16%, transparent);
+  color: #fff !important;
+}
+
+.brigade-dash__grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(11.5rem, 1fr));
+}
+
+.brigade-dash__tile {
+  display: grid;
+  gap: 0.25rem;
+  padding: 1rem 1.05rem;
+  border-radius: var(--style-radius-l);
+  background: var(--theme-elevation-0);
+  border: 1px solid var(--theme-border-color);
+  text-decoration: none !important;
+  color: inherit !important;
+  transition:
+    border-color 140ms ease,
+    transform 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.brigade-dash__tile:hover {
+  border-color: color-mix(in srgb, var(--brigade-ink) 18%, var(--brigade-line));
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(23, 34, 42, 0.08);
+}
+
+.brigade-dash__tile strong {
+  font-family: 'Unbounded', var(--font-body);
+  font-size: 0.95rem;
+  letter-spacing: -0.02em;
+}
+
+.brigade-dash__tile span {
+  color: var(--brigade-muted);
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+
+html[data-theme='dark'] .brigade-dash__tile span {
+  color: #9aabbb;
+}
+
+.brigade-login {
+  margin: 0 auto 1.25rem;
+  max-width: 28rem;
+  text-align: center;
+}
+
+.brigade-login__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  margin-bottom: 0.75rem;
+  border-radius: 12px;
+  background: var(--brigade-yellow);
+  color: var(--brigade-ink);
+  font-family: 'Unbounded', sans-serif;
+  font-weight: 800;
+  font-size: 1.15rem;
+}
+
+.brigade-login__title {
+  margin: 0;
+  font-family: 'Unbounded', sans-serif;
+  font-size: 1.35rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--brigade-ink);
+}
+
+.brigade-login__lead {
+  margin: 0.4rem 0 0;
+  color: var(--brigade-muted);
+  font-size: 0.92rem;
+}
+
+.brigade-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.brigade-logo__badge {
+  display: inline-grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 10px;
+  background: var(--brigade-yellow);
+  color: var(--brigade-ink);
+  font-family: 'Unbounded', sans-serif;
+  font-weight: 800;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+.brigade-logo__text {
+  display: grid;
+  gap: 0.05rem;
+  line-height: 1.15;
+}
+
+.brigade-logo__text strong {
+  font-family: 'Unbounded', sans-serif;
+  font-weight: 800;
+  font-size: 0.95rem;
+  letter-spacing: -0.03em;
+}
+
+.brigade-logo__text span {
+  font-size: 0.72rem;
+  opacity: 0.72;
+  font-weight: 600;
+}
+
+.brigade-icon {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 8px;
+  background: var(--brigade-yellow);
+  color: var(--brigade-ink);
+  font-family: 'Unbounded', sans-serif;
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav__link,
+  .dashboard__card,
+  .brigade-dash__chip,
+  .brigade-dash__tile {
+    transition: none;
+  }
+
+  .dashboard__card:hover,
+  .brigade-dash__chip:hover,
+  .brigade-dash__tile:hover {
+    transform: none;
+  }
+}

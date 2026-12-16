@@ -37,8 +37,15 @@ export default buildConfig({
     },
     meta: {
       titleSuffix: ' – Мастер на час',
+      description: 'Кабинет бригады: заявки, услуги, контент',
     },
     components: {
+      graphics: {
+        Logo: '/payload/admin/AdminLogo#AdminLogo',
+        Icon: '/payload/admin/AdminIcon#AdminIcon',
+      },
+      beforeLogin: ['/payload/admin/AdminLoginIntro#AdminLoginIntro'],
+      beforeDashboard: ['/payload/admin/AdminDashboardBanner#AdminDashboardBanner'],
       afterNavLinks: ['/payload/admin/OrderStatsNavLink#OrderStatsNavLink'],
       views: {
         orderStats: {

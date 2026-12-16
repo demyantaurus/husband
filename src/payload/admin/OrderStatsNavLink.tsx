@@ -14,7 +14,7 @@ export function OrderStatsNavLink() {
       href="/admin/order-stats"
       id="nav-order-stats"
       prefetch={false}
-      style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}
+      style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8, marginTop: 4 }}
     >
       {active ? <div className="nav__link-indicator" /> : null}
       <span className="nav__link-label">Статистика заказов</span>
