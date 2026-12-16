@@ -80,34 +80,76 @@ body {
   color: #f8fafc;
 }
 
-.nav a,
-.nav__link,
-.nav .nav__link-label,
-.nav__group-toggle,
-.nav__header,
-.nav__scroll,
-.nav__label {
-  color: #e8eef4 !important;
+.nav__wrap {
+  padding-inline: 0.65rem !important;
+  gap: 0.15rem;
+}
+
+.nav-group {
+  margin-bottom: 0.85rem !important;
+}
+
+.nav-group__toggle {
+  color: #8fa3b3 !important;
+  padding: 0.4rem 0.55rem !important;
+  margin-bottom: 0.25rem !important;
+  border-radius: 8px;
+}
+
+.nav-group__toggle:hover,
+.nav-group__toggle:focus-visible {
+  color: #dce5ee !important;
+  background: color-mix(in srgb, #fff 6%, transparent);
+}
+
+.nav-group__label {
+  color: inherit !important;
+  font-size: 0.68rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.nav-group__indicator svg .stroke {
+  stroke: #6e8195 !important;
 }
 
 .nav__link {
+  position: relative;
+  display: flex !important;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.15rem !important;
+  padding: 0.55rem 0.75rem 0.55rem 0.9rem !important;
   border-radius: 10px;
-  margin-inline: 0.35rem;
-  padding-block: 0.45rem !important;
+  color: #b9c7d4 !important;
+  text-decoration: none !important;
   transition:
     background-color 140ms ease,
     color 140ms ease;
 }
 
+.nav__link .nav__link-label {
+  color: inherit !important;
+  font-weight: 500;
+  font-size: 0.92rem;
+  letter-spacing: -0.01em;
+}
+
 .nav__link:hover {
   background: color-mix(in srgb, #fff 8%, transparent) !important;
+  color: #f8fafc !important;
 }
 
+/* Payload marks current route with indicator, not .active */
+.nav__link:has(.nav__link-indicator),
 .nav__link.active,
 .nav__link[aria-current='page'] {
-  background: color-mix(in srgb, var(--brigade-yellow) 18%, transparent) !important;
+  background: color-mix(in srgb, var(--brigade-yellow) 16%, transparent) !important;
+  color: var(--brigade-yellow) !important;
 }
 
+.nav__link:has(.nav__link-indicator) .nav__link-label,
 .nav__link.active .nav__link-label,
 .nav__link[aria-current='page'] .nav__link-label {
   color: var(--brigade-yellow) !important;
@@ -115,23 +157,27 @@ body {
 }
 
 .nav__link-indicator {
-  background: var(--brigade-yellow) !important;
+  position: absolute !important;
+  left: 0 !important;
+  top: 22% !important;
+  bottom: 22% !important;
   width: 3px !important;
-  border-radius: 999px;
-}
-
-.nav__group-label,
-.nav .nav-group__toggle {
-  color: #8fa3b3 !important;
-  font-size: 0.7rem !important;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  font-weight: 700 !important;
+  margin: 0 !important;
+  border-radius: 0 999px 999px 0 !important;
+  background: var(--brigade-yellow) !important;
 }
 
 .nav__controls,
 .nav__footer {
   border-top: 1px solid color-mix(in srgb, #fff 10%, transparent);
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+}
+
+.nav__header .btn,
+.nav-hamburger,
+.nav__toggler {
+  color: #e8eef4 !important;
 }
 
 /* ——— Header ——— */
@@ -175,13 +221,46 @@ body {
 .collection-list,
 .table,
 .doc-controls,
-.render-fields,
-.field-type,
 .group-field,
 .array-field,
 .blocks-field,
 .login__form {
   border-radius: var(--style-radius-l) !important;
+}
+
+/* ——— Account / edit: align auth block with sidebar ——— */
+
+.document-fields--has-sidebar .auth-fields {
+  padding: 0;
+  margin: 0 0 1rem;
+  background: transparent;
+  gap: 0.85rem;
+}
+
+.auth-fields__controls {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem !important;
+}
+
+.auth-fields__controls .btn {
+  margin: 0 !important;
+  min-height: 2.4rem;
+}
+
+.document-fields__sidebar-fields {
+  padding-top: calc(var(--base) * 1.5) !important;
+}
+
+.document-fields__edit {
+  padding-top: calc(var(--base) * 1.5) !important;
+}
+
+/* Keep first main field and sidebar field on the same baseline */
+.document-fields--has-sidebar .document-fields__fields > .auth-fields:first-child,
+.document-fields--has-sidebar .document-fields__fields > .field-type:first-child {
+  margin-top: 0;
 }
 
 .collection-list__wrap,
