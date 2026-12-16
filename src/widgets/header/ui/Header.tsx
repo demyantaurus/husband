@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react'
 import { OpenLeadButton } from '@/features/submit-lead'
 import { mainNav } from '@/shared/config/navigation'
 import { siteConfig } from '@/shared/config/site'
+import { lockBodyScroll } from '@/shared/lib/lock-body-scroll'
 import { Container } from '@/shared/ui/Container'
 
 import styles from './Header.module.css'
@@ -34,11 +35,24 @@ export function Header({ phone, phoneHref, rating, reviewCount }: HeaderProps) {
 
   useEffect(() => {
     if (!menuOpen) return
+
+    const unlock = lockBodyScroll()
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setMenuOpen(false)
     }
+    const onResize = () => {
+      if (window.matchMedia('(min-width: 960px)').matches) {
+        setMenuOpen(false)
+      }
+    }
+
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    window.addEventListener('resize', onResize)
+    return () => {
+      unlock()
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('resize', onResize)
+    }
   }, [menuOpen])
 
   return (
@@ -100,10 +114,21 @@ export function Header({ phone, phoneHref, rating, reviewCount }: HeaderProps) {
         </div>
       </Container>
 
+      {menuOpen ? (
+        <button
+          type="button"
+          className={styles.overlay}
+          aria-label="Закрыть меню"
+          tabIndex={-1}
+          onClick={() => setMenuOpen(false)}
+        />
+      ) : null}
+
       <div
         id="mobile-nav"
         className={styles.mobilePanel}
         data-open={menuOpen || undefined}
+        data-scroll-lock-scrollable
         hidden={!menuOpen}
       >
         <Container className={styles.mobileInner}>
