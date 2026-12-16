@@ -24,7 +24,7 @@
   color: var(--color-ink-muted);
 }
 
-.field input:not([type='radio']):not([type='checkbox']),
+.field input:not([type="radio"]):not([type="checkbox"]),
 .field textarea,
 .field select {
   width: 100%;
@@ -49,13 +49,13 @@
   line-height: 1.45;
 }
 
-.field input:not([type='radio']):not([type='checkbox']):hover,
+.field input:not([type="radio"]):not([type="checkbox"]):hover,
 .field textarea:hover,
 .field select:hover {
   border-color: color-mix(in srgb, var(--color-ink) 22%, var(--color-line));
 }
 
-.field input:not([type='radio']):not([type='checkbox']):focus,
+.field input:not([type="radio"]):not([type="checkbox"]):focus,
 .field textarea:focus,
 .field select:focus {
   outline: none;
@@ -168,10 +168,6 @@
   }
 }
 
-.submit {
-  justify-self: start;
-}
-
 .fieldError {
   position: absolute;
   top: calc(100% + 0.15rem);
@@ -185,8 +181,8 @@
   pointer-events: none;
 }
 
-.field input[aria-invalid='true'],
-.field textarea[aria-invalid='true'] {
+.field input[aria-invalid="true"],
+.field textarea[aria-invalid="true"] {
   border-color: var(--color-danger);
 }
 
@@ -203,7 +199,11 @@
 .success {
   padding: 1.25rem;
   border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--color-success) 12%, var(--color-bg-elevated));
+  background: color-mix(
+    in srgb,
+    var(--color-success) 12%,
+    var(--color-bg-elevated)
+  );
   border: 1px solid color-mix(in srgb, var(--color-success) 35%, transparent);
 }
 

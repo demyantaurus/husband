@@ -8,13 +8,12 @@
 .skeletonBlockWide {
   height: 3.1rem;
   border-radius: var(--radius-md);
-  background:
-    linear-gradient(
-      110deg,
-      color-mix(in srgb, var(--color-line) 75%, #fff) 0%,
-      color-mix(in srgb, var(--color-line) 40%, #fff) 45%,
-      color-mix(in srgb, var(--color-line) 75%, #fff) 90%
-    );
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--color-line) 75%, #fff) 0%,
+    color-mix(in srgb, var(--color-line) 40%, #fff) 45%,
+    color-mix(in srgb, var(--color-line) 75%, #fff) 90%
+  );
   background-size: 200% 100%;
   animation: form-shimmer 1.15s ease-in-out infinite;
 }
@@ -43,8 +42,13 @@
   margin: 0;
   padding: 0.7rem 0.9rem;
   border-radius: var(--radius-md);
-  border: 1px solid color-mix(in srgb, var(--color-accent) 55%, var(--color-line));
-  background: color-mix(in srgb, var(--color-accent) 18%, var(--color-bg-elevated));
+  border: 1px solid
+    color-mix(in srgb, var(--color-accent) 55%, var(--color-line));
+  background: color-mix(
+    in srgb,
+    var(--color-accent) 18%,
+    var(--color-bg-elevated)
+  );
   color: var(--color-ink);
   font-size: 0.92rem;
   font-weight: 500;
@@ -168,14 +172,14 @@
   justify-items: center;
   gap: 0.35rem;
   padding: 1.15rem 1rem;
-  border: 1.5px dashed color-mix(in srgb, var(--color-ink) 18%, var(--color-line));
+  border: 1.5px dashed
+    color-mix(in srgb, var(--color-ink) 18%, var(--color-line));
   border-radius: var(--radius-lg);
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--color-accent) 10%, var(--color-bg-elevated)),
-      var(--color-bg-elevated)
-    );
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-accent) 10%, var(--color-bg-elevated)),
+    var(--color-bg-elevated)
+  );
   color: var(--color-ink);
   cursor: pointer;
   text-align: center;
@@ -187,7 +191,11 @@
 }
 
 .dropzone:hover {
-  border-color: color-mix(in srgb, var(--color-accent-ink) 35%, var(--color-accent));
+  border-color: color-mix(
+    in srgb,
+    var(--color-accent-ink) 35%,
+    var(--color-accent)
+  );
   box-shadow: 0 8px 20px rgba(23, 34, 42, 0.06);
   transform: translateY(-1px);
 }
@@ -284,14 +292,13 @@
   font-size: 0.72rem;
   font-weight: 800;
   color: var(--color-ink-muted);
-  background:
-    repeating-linear-gradient(
-      -45deg,
-      transparent,
-      transparent 6px,
-      color-mix(in srgb, var(--color-line) 65%, transparent) 6px,
-      color-mix(in srgb, var(--color-line) 65%, transparent) 7px
-    );
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 6px,
+    color-mix(in srgb, var(--color-line) 65%, transparent) 6px,
+    color-mix(in srgb, var(--color-line) 65%, transparent) 7px
+  );
 }
 
 .previewFallbackIcon {
@@ -359,7 +366,6 @@
 }
 
 .submit {
-  justify-self: start;
   min-width: 12rem;
   margin-top: 0.25rem;
 }
@@ -383,8 +389,8 @@
   pointer-events: none;
 }
 
-.field input[aria-invalid='true'],
-.field textarea[aria-invalid='true'] {
+.field input[aria-invalid="true"],
+.field textarea[aria-invalid="true"] {
   border-color: var(--color-danger);
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-danger) 18%, transparent);
 }
@@ -392,7 +398,11 @@
 .success {
   padding: 1.35rem;
   border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--color-success) 12%, var(--color-bg-elevated));
+  background: color-mix(
+    in srgb,
+    var(--color-success) 12%,
+    var(--color-bg-elevated)
+  );
   border: 1px solid color-mix(in srgb, var(--color-success) 35%, transparent);
 }
 
