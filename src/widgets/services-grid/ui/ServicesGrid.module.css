@@ -39,7 +39,6 @@
   box-shadow: var(--shadow-card);
   transition:
     border-color var(--duration-fast) var(--ease-out),
-    box-shadow 0.35s var(--ease-out),
     transform 0.35s var(--ease-out);
 }
 

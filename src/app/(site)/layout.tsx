@@ -1,6 +1,4 @@
 import type { ReactNode } from 'react'
-import { Onest, Unbounded } from 'next/font/google'
-
 import { getActiveAnnouncement } from '@/entities/announcement/api/getAnnouncements'
 import { getReviewStats } from '@/entities/review/api/getReviews'
 import { defaultHome, getHomeContent, getSiteSettings } from '@/entities/settings/api/getSettings'
@@ -17,20 +15,6 @@ import styles from './layout.module.css'
 
 export const dynamic = 'force-dynamic'
 
-const unbounded = Unbounded({
-  subsets: ['latin', 'cyrillic'],
-  variable: '--font-unbounded',
-  display: 'swap',
-  weight: ['700', '800'],
-})
-
-const onest = Onest({
-  subsets: ['latin', 'cyrillic'],
-  variable: '--font-onest',
-  display: 'swap',
-  weight: ['400', '600', '700'],
-})
-
 export default async function SiteLayout({ children }: { children: ReactNode }) {
   const [settings, reviewStats, home, announcement] = await Promise.all([
     getSiteSettings(),
@@ -40,7 +24,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
   ])
 
   return (
-    <div className={`${unbounded.variable} ${onest.variable} ${styles.shell}`}>
+    <div className={styles.shell}>
       <LeadProvider>
         <ScrollToTop />
         {announcement ? <AnnouncementBar announcement={announcement} /> : null}

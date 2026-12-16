@@ -36,6 +36,9 @@ if (hostname && hostname !== 'localhost' && hostname !== '127.0.0.1') {
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  experimental: {
+    optimizePackageImports: ['swiper'],
+  },
   images: {
     formats: ['image/avif', 'image/webp'],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920],

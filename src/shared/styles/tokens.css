@@ -3,7 +3,8 @@
   --color-bg: #f4f7fa;
   --color-bg-elevated: #ffffff;
   --color-ink: #17222a;
-  --color-ink-muted: #475569;
+  /* Muted ink ≥4.5:1 on --color-bg / white (small form labels) */
+  --color-ink-muted: #3f4f5f;
   --color-brand: #17222a;
   --color-brand-hover: #0a131a;
   --color-accent: #fee600;
@@ -15,10 +16,12 @@
   --color-nav: #1e2a33;
   --color-nav-border: #374956;
   --color-nav-muted: #8fa3b3;
-  --color-link: #0891b2;
-  --color-link-hover: #0e7490;
+  /* Links ≥4.5:1 on white / --color-bg (WCAG AA) */
+  --color-link: #0f5f75;
+  --color-link-hover: #0a4a5c;
   --color-success: #047857;
-  --color-danger: #ee3623;
+  /* Required asterisks / errors ≥4.5:1 on white */
+  --color-danger: #c2180f;
   --color-star: #fbbc05;
   --color-hero-overlay: rgba(23, 34, 42, 0.5);
   --color-trust-bg: rgba(254, 230, 0, 0.12);

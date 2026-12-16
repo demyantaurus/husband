@@ -57,7 +57,6 @@
   overflow: hidden;
   transition:
     border-color 0.3s var(--ease-out),
-    box-shadow 0.3s var(--ease-out),
     transform 0.3s var(--ease-out);
 }
 
@@ -228,29 +227,43 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
+  gap: 0.5rem;
   min-width: 2.5rem;
 }
 
+/* Hit box ≥44×44 with ≥8px gap; visible dot via ::after */
 .pagination :global(.swiper-pagination-bullet) {
-  width: 0.5rem;
-  height: 0.5rem;
+  position: relative;
+  width: 2.75rem;
+  height: 2.75rem;
   margin: 0 !important;
-  background: var(--color-ink);
-  opacity: 0.22;
+  background: transparent !important;
+  opacity: 1;
   border-radius: 999px;
+}
+
+.pagination :global(.swiper-pagination-bullet)::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0.7rem;
+  height: 0.7rem;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: var(--color-ink);
+  opacity: 0.4;
   transition:
     opacity 0.2s ease,
     transform 0.2s ease,
-    width 0.2s ease,
     background-color 0.2s ease;
 }
 
-.pagination :global(.swiper-pagination-bullet-active) {
-  width: 1.15rem;
+.pagination :global(.swiper-pagination-bullet-active)::after {
+  transform: translate(-50%, -50%) scaleX(1.79);
   background: var(--color-accent);
   opacity: 1;
-  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-ink) 28%, transparent);
 }
 
 @media (max-width: 699px) {
@@ -274,7 +287,7 @@
 
   .card,
   .navBtn,
-  .pagination :global(.swiper-pagination-bullet) {
+  .pagination :global(.swiper-pagination-bullet)::after {
     transition: none;
   }
 

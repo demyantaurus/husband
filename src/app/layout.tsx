@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from 'next'
 import { getSeoDefaults } from '@/entities/settings/api/getSettings'
 import { siteConfig } from '@/shared/config/site'
 import { absoluteMediaUrl, type MediaLike } from '@/shared/lib/media'
+import { fontClassNames } from '@/shared/config/fonts'
 import { Analytics } from '@/shared/ui/Analytics'
 
 export const viewport: Viewport = {
@@ -83,7 +84,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang={siteConfig.language}>
+    <html lang={siteConfig.language} className={fontClassNames}>
       <body>
         {children}
         <Analytics />

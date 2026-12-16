@@ -27,6 +27,12 @@
   "engines": {
     "node": ">=22.23.3"
   },
+  "browserslist": [
+    "chrome >= 111",
+    "edge >= 111",
+    "firefox >= 111",
+    "safari >= 16.4"
+  ],
   "dependencies": {
     "@hookform/resolvers": "^7.0.8",
     "@payloadcms/db-postgres": "3.92.1",

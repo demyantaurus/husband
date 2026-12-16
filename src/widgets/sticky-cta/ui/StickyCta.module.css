@@ -19,8 +19,7 @@
   pointer-events: none;
   transition:
     transform 0.42s var(--ease-out),
-    opacity 0.32s var(--ease-out),
-    box-shadow 0.32s var(--ease-out);
+    opacity 0.32s var(--ease-out);
 }
 
 .root[data-visible] {

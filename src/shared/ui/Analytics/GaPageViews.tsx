@@ -9,21 +9,42 @@ declare global {
   }
 }
 
+/** First path already covered by gtag('config', …, { send_page_view: true }). */
+let initialPath: string | undefined
+
 function GaPageViewsInner({ measurementId }: { measurementId: string }) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
   useEffect(() => {
-    if (!measurementId || typeof window.gtag !== 'function') return
+    if (!measurementId) return
 
     const query = searchParams?.toString()
     const pagePath = query ? `${pathname}?${query}` : pathname
 
-    window.gtag('config', measurementId, {
-      page_path: pagePath,
-      page_location: window.location.href,
-      page_title: document.title,
-    })
+    if (initialPath === undefined) {
+      initialPath = pagePath
+      return
+    }
+    if (initialPath === pagePath) return
+    initialPath = pagePath
+
+    const send = () => {
+      if (typeof window.gtag !== 'function') return false
+      window.gtag('event', 'page_view', {
+        page_path: pagePath,
+        page_location: window.location.href,
+        page_title: document.title,
+        send_to: measurementId,
+      })
+      return true
+    }
+
+    if (send()) return
+    const id = window.setInterval(() => {
+      if (send()) window.clearInterval(id)
+    }, 200)
+    return () => window.clearInterval(id)
   }, [measurementId, pathname, searchParams])
 
   return null
