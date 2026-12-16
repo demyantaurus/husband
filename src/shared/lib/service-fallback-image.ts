@@ -5,6 +5,8 @@ const KNOWN_SERVICE_IMAGES = new Set([
   'podves-lyustry',
   'sborka-mebeli',
   'naveska-polok',
+  'melkiy-bytovoy-remont',
+  'zamena-zamkov-remont-dverey',
 ])
 
 export function serviceFallbackImageSrc(slug: string): string | null {

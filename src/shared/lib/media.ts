@@ -24,15 +24,28 @@ export function absoluteMediaUrl(url?: string | null): string | null {
   return `${siteConfig.url}${url.startsWith('/') ? url : `/${url}`}`
 }
 
+/** Payload local-disk uploads — missing on Vercel serverless → 500. */
+export function isEphemeralPayloadMediaUrl(url?: string | null): boolean {
+  if (!url) return false
+  try {
+    const path = url.startsWith('http') ? new URL(url).pathname : url
+    return path.startsWith('/api/media') || path.startsWith('/media/')
+  } catch {
+    return false
+  }
+}
+
 /** Relative/same-origin URL for next/image (avoids broad remotePatterns). */
 export function mediaSrc(url?: string | null): string | null {
   if (!url) return null
+  if (isEphemeralPayloadMediaUrl(url)) return null
   if (url.startsWith('/')) return url
   try {
     const parsed = new URL(url)
     const site = new URL(siteConfig.url)
     if (parsed.origin === site.origin) {
-      return `${parsed.pathname}${parsed.search}`
+      const path = `${parsed.pathname}${parsed.search}`
+      return isEphemeralPayloadMediaUrl(path) ? null : path
     }
     return url
   } catch {
