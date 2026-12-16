@@ -34,6 +34,13 @@ if (hostname && hostname !== 'localhost' && hostname !== '127.0.0.1') {
   })
 }
 
+// Vercel Blob public store (store_PTJunF1pRjdeQwMA → PTJunF1pRjdeQwMA.public…)
+remotePatterns.push({
+  protocol: 'https',
+  hostname: 'PTJunF1pRjdeQwMA.public.blob.vercel-storage.com',
+  pathname: '/**',
+})
+
 const nextConfig: NextConfig = {
   output: 'standalone',
   experimental: {

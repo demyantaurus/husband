@@ -1,5 +1,6 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import { ru } from '@payloadcms/translations/languages/ru'
 import path from 'path'
 import { buildConfig } from 'payload'
@@ -25,6 +26,8 @@ import { SiteSettings } from './payload/globals/SiteSettings'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+
+const blobToken = process.env.BLOB_READ_WRITE_TOKEN
 
 export default buildConfig({
   admin: {
@@ -82,4 +85,17 @@ export default buildConfig({
     push: process.env.PAYLOAD_PUSH_SCHEMA === 'true',
   }),
   sharp,
+  plugins: [
+    vercelBlobStorage({
+      // Without token → local disk (docker/dev). With token → durable Blob on Vercel.
+      enabled: Boolean(blobToken),
+      collections: {
+        media: true,
+      },
+      token: blobToken,
+      // Bypass Vercel serverless 4.5MB body limit for admin uploads
+      clientUploads: true,
+      addRandomSuffix: true,
+    }),
+  ],
 })
