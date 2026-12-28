@@ -25,7 +25,10 @@ export function useLeadPhotos() {
   const [photos, setPhotos] = useState<LeadPhotoItem[]>([])
   const [photoError, setPhotoError] = useState<string | null>(null)
   const photosRef = useRef(photos)
-  photosRef.current = photos
+
+  useEffect(() => {
+    photosRef.current = photos
+  }, [photos])
 
   useEffect(() => {
     return () => {

@@ -1,7 +1,7 @@
 'use client'
 
-import { useEffect, useState } from 'react'
 import Link from 'next/link'
+import { useState, useSyncExternalStore } from 'react'
 
 import type { AnnouncementItem } from '@/entities/announcement/api/getAnnouncements'
 import { Container } from '@/shared/ui/Container'
@@ -10,24 +10,32 @@ import styles from './AnnouncementBar.module.css'
 
 const storageKey = (id: string | number) => `announcement-dismissed:${id}`
 
+function subscribeAnnouncements(onStoreChange: () => void) {
+  window.addEventListener('storage', onStoreChange)
+  return () => window.removeEventListener('storage', onStoreChange)
+}
+
+function shouldShow(announcement: AnnouncementItem): boolean {
+  try {
+    if (announcement.dismissible && localStorage.getItem(storageKey(announcement.id))) return false
+  } catch {
+    /* private mode */
+  }
+  return true
+}
+
 type AnnouncementBarProps = {
   announcement: AnnouncementItem
 }
 
 export function AnnouncementBar({ announcement }: AnnouncementBarProps) {
-  const [visible, setVisible] = useState(false)
-
-  useEffect(() => {
-    try {
-      if (announcement.dismissible && localStorage.getItem(storageKey(announcement.id))) {
-        setVisible(false)
-        return
-      }
-    } catch {
-      /* private mode */
-    }
-    setVisible(true)
-  }, [announcement.dismissible, announcement.id])
+  const [dismissed, setDismissed] = useState(false)
+  const storedVisible = useSyncExternalStore(
+    subscribeAnnouncements,
+    () => shouldShow(announcement),
+    () => false,
+  )
+  const visible = storedVisible && !dismissed
 
   const dismiss = () => {
     try {
@@ -35,7 +43,7 @@ export function AnnouncementBar({ announcement }: AnnouncementBarProps) {
     } catch {
       /* private mode */
     }
-    setVisible(false)
+    setDismissed(true)
   }
 
   if (!visible) return null

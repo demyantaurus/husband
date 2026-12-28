@@ -117,7 +117,7 @@ export function HammerNail({
       setClaiming(false)
       busyRef.current = false
     }
-  }, [])
+  }, [setClaimError, setClaiming, setSessionDiscount, setSessionPromo, setToastOpen])
 
   const onHit = useCallback(() => {
     if (!enabled || swinging || claiming || busyRef.current || promoCode) return

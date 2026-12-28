@@ -20,8 +20,18 @@ export function useAntiBot() {
   }, [])
 
   useEffect(() => {
-    void refresh()
-  }, [refresh])
+    let active = true
+    void getFormChallenge()
+      .then((next) => {
+        if (active) setToken(next)
+      })
+      .catch(() => {
+        if (active) setToken('')
+      })
+    return () => {
+      active = false
+    }
+  }, [])
 
   const take = useCallback(async () => token || refresh(), [token, refresh])
 

@@ -1,7 +1,7 @@
 'use client'
 
 import Image, { type ImageProps } from 'next/image'
-import { useCallback, useEffect, useState, type SyntheticEvent } from 'react'
+import { useCallback, useState, type SyntheticEvent } from 'react'
 
 import { cn } from '@/shared/lib/cn'
 
@@ -19,7 +19,7 @@ function srcKey(src: ImageProps['src']): string {
   return ''
 }
 
-export function ProgressiveImage({
+function ProgressiveImageFrame({
   blurSrc,
   wrapClassName,
   className,
@@ -29,10 +29,6 @@ export function ProgressiveImage({
 }: ProgressiveImageProps) {
   const key = srcKey(rest.src)
   const [loaded, setLoaded] = useState(false)
-
-  useEffect(() => {
-    setLoaded(false)
-  }, [key])
 
   const markLoaded = useCallback(
     (event?: SyntheticEvent<HTMLImageElement>) => {
@@ -75,4 +71,8 @@ export function ProgressiveImage({
       />
     </span>
   )
+}
+
+export function ProgressiveImage(props: ProgressiveImageProps) {
+  return <ProgressiveImageFrame key={srcKey(props.src)} {...props} />
 }
