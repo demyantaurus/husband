@@ -1,7 +1,7 @@
 'use client'
 
-import { useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
+import { useState, useSyncExternalStore } from 'react'
 
 import type { AnnouncementItem } from '@/entities/announcement/api/getAnnouncements'
 import { Container } from '@/shared/ui/Container'
@@ -9,10 +9,6 @@ import { Container } from '@/shared/ui/Container'
 import styles from './AnnouncementBar.module.css'
 
 const storageKey = (id: string | number) => `announcement-dismissed:${id}`
-
-type AnnouncementBarProps = {
-  announcement: AnnouncementItem
-}
 
 function subscribeDismissed(onStoreChange: () => void) {
   window.addEventListener('storage', onStoreChange)
@@ -26,6 +22,10 @@ function isDismissedInStorage(announcement: AnnouncementItem): boolean {
   } catch {
     return false
   }
+}
+
+type AnnouncementBarProps = {
+  announcement: AnnouncementItem
 }
 
 export function AnnouncementBar({ announcement }: AnnouncementBarProps) {

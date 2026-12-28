@@ -132,10 +132,10 @@ export async function enablePush(): Promise<PushState> {
   }
   try {
     await ensureSubscription()
+    return 'on'
   } finally {
     notifyChange()
   }
-  return 'on'
 }
 
 export async function disablePush(): Promise<void> {
@@ -151,14 +151,27 @@ export async function disablePush(): Promise<void> {
   notifyChange()
 }
 
-/** Keeps the stored subscription fresh after browser-side rotations. */
-export async function syncPush(): Promise<void> {
+async function syncExistingSubscription(): Promise<void> {
+  const subscription = await currentSubscription()
+  if (!subscription) return
+  await persist(subscription)
+}
+
+/** Keeps the stored subscription fresh after browser-side rotations and server-side recovery. */
+export async function syncPush(force = false): Promise<void> {
   if (!isPushSupported() || Notification.permission !== 'granted' || !navigator.onLine) return
   try {
     const last = Number(localStorage.getItem(SYNC_KEY) || 0)
-    if (Date.now() - last < SYNC_INTERVAL_MS) return
-    if (await currentSubscription()) await ensureSubscription()
+    if (!force && last > 0 && Date.now() - last < SYNC_INTERVAL_MS) return
+    if (await currentSubscription()) {
+      await ensureSubscription()
+    }
   } catch {
-    /* retry on the next visit */
+    try {
+      // Key rotation or subscribe path failed – still upsert if the browser already has a subscription.
+      await syncExistingSubscription()
+    } catch {
+      /* retry on the next visit */
+    }
   }
 }

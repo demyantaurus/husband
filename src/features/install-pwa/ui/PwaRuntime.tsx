@@ -3,6 +3,8 @@
 import { usePathname } from 'next/navigation'
 import { useEffect, useSyncExternalStore } from 'react'
 
+import { syncPush } from '@/features/push-notifications/lib/client'
+
 import styles from './PwaRuntime.module.css'
 
 function subscribeOnline(onChange: () => void) {
@@ -29,6 +31,11 @@ export function PwaRuntime() {
     () => navigator.onLine,
     () => true,
   )
+
+  useEffect(() => {
+    const pushTimer = window.setTimeout(() => void syncPush(), 2500)
+    return () => window.clearTimeout(pushTimer)
+  }, [])
 
   useEffect(() => {
     if (process.env.NODE_ENV !== 'production' || !('serviceWorker' in navigator)) return

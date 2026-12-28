@@ -8,7 +8,7 @@
     "build": "payload generate:importmap && next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "payload generate:importmap && tsc --noEmit",
     "payload": "payload",
     "generate:types": "payload generate:types",
     "generate:importmap": "payload generate:importmap",
@@ -37,6 +37,7 @@
   "dependencies": {
     "@hookform/resolvers": "^7.0.8",
     "@payloadcms/db-postgres": "3.92.1",
+    "@payloadcms/email-nodemailer": "^3.92.1",
     "@payloadcms/next": "3.92.1",
     "@payloadcms/richtext-lexical": "3.92.1",
     "@payloadcms/storage-vercel-blob": "^3.92.1",

@@ -19,7 +19,7 @@ function srcKey(src: ImageProps['src']): string {
   return ''
 }
 
-export function ProgressiveImage({
+function ProgressiveImageFrame({
   blurSrc,
   wrapClassName,
   className,
@@ -72,4 +72,8 @@ export function ProgressiveImage({
       />
     </span>
   )
+}
+
+export function ProgressiveImage(props: ProgressiveImageProps) {
+  return <ProgressiveImageFrame key={srcKey(props.src)} {...props} />
 }
