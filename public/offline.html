@@ -17,6 +17,8 @@
         text-align: center;
       }
       main {
+        width: 100%;
+        box-sizing: border-box;
         padding: 2rem 1.25rem;
         max-width: 24rem;
       }
@@ -28,12 +30,24 @@
         font-size: 1.5rem;
         margin: 1rem 0 0.5rem;
       }
+      h2 {
+        font-size: 1rem;
+        margin: 2rem 0 0.75rem;
+      }
       p {
         margin: 0 0 1.5rem;
         color: #3f4f5f;
         line-height: 1.5;
       }
-      button {
+      .actions {
+        display: grid;
+        gap: 0.6rem;
+      }
+      button,
+      .call {
+        display: flex;
+        align-items: center;
+        justify-content: center;
         min-height: 3rem;
         padding: 0 1.4rem;
         border: 0;
@@ -42,7 +56,32 @@
         color: #17222a;
         font: inherit;
         font-weight: 800;
+        text-decoration: none;
         cursor: pointer;
+      }
+      button {
+        background: #17222a;
+        color: #fff;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      ul {
+        display: grid;
+        gap: 0.4rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      ul a {
+        display: block;
+        padding: 0.75rem 1rem;
+        border-radius: 10px;
+        background: #fff;
+        color: #17222a;
+        font-weight: 600;
+        text-align: left;
+        text-decoration: none;
       }
     </style>
   </head>
@@ -50,8 +89,46 @@
     <main>
       <img src="/pwa/icon-192.png" alt="" />
       <h1>Нет соединения</h1>
-      <p>Проверьте интернет и попробуйте ещё раз.</p>
-      <button type="button" onclick="location.reload()">Обновить</button>
+      <p>Эта страница ещё не сохранена. Проверьте интернет и попробуйте ещё раз.</p>
+      <div class="actions">
+        <a id="call" class="call" hidden>Позвонить мастеру</a>
+        <button type="button" onclick="location.reload()">Обновить</button>
+      </div>
+      <section id="saved" hidden>
+        <h2>Доступно без интернета</h2>
+        <ul id="pages"></ul>
+      </section>
     </main>
+    <script>
+      ;(async function () {
+        if (!('caches' in window)) return
+        var name = (await caches.keys()).find(function (key) {
+          return key.indexOf('master-pages-') === 0
+        })
+        if (!name) return
+        var cache = await caches.open(name)
+        var requests = await cache.keys()
+        var list = document.getElementById('pages')
+        var call = document.getElementById('call')
+        for (var i = 0; i < requests.length; i++) {
+          var response = await cache.match(requests[i])
+          var doc = new DOMParser().parseFromString(await response.text(), 'text/html')
+          var phone = doc.querySelector('a[href^="tel:"]')
+          if (phone && call.hidden) {
+            call.href = phone.getAttribute('href')
+            call.hidden = false
+          }
+          var heading = doc.querySelector('h1')
+          var path = new URL(requests[i].url).pathname
+          var link = document.createElement('a')
+          link.href = path
+          link.textContent = path === '/' ? 'Главная' : (heading && heading.textContent) || doc.title
+          var item = document.createElement('li')
+          item.appendChild(link)
+          list.appendChild(item)
+        }
+        if (list.children.length) document.getElementById('saved').hidden = false
+      })()
+    </script>
   </body>
 </html>

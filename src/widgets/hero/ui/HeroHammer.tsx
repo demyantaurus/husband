@@ -3,14 +3,11 @@
 import dynamic from 'next/dynamic'
 import { useEffect, useState } from 'react'
 
+import { hasClaimedPromo } from '@/features/nail-promo/lib/clientStorage'
+
 const HammerNail = dynamic(
   () => import('@/shared/ui/HammerNail').then((mod) => ({ default: mod.HammerNail })),
-  {
-    ssr: false,
-    loading: () => (
-      <span aria-hidden="true" style={{ display: 'block', width: 72, height: 56 }} />
-    ),
-  },
+  { ssr: false },
 )
 
 type HeroHammerProps = {
@@ -21,12 +18,17 @@ type HeroHammerProps = {
 }
 
 export function HeroHammer(props: HeroHammerProps) {
-  const [ready, setReady] = useState(false)
+  const [state, setState] = useState<'idle' | 'ready' | 'hidden'>('idle')
 
   useEffect(() => {
     if (props.enabled === false) return
 
-    const run = () => setReady(true)
+    if (hasClaimedPromo()) {
+      const frame = requestAnimationFrame(() => setState('hidden'))
+      return () => cancelAnimationFrame(frame)
+    }
+
+    const run = () => setState('ready')
 
     if (typeof requestIdleCallback === 'function') {
       const id = requestIdleCallback(run, { timeout: 3200 })
@@ -37,11 +39,11 @@ export function HeroHammer(props: HeroHammerProps) {
     return () => clearTimeout(timer)
   }, [props.enabled])
 
-  if (!props.enabled) {
-    return null
+  if (!props.enabled || state === 'hidden') {
+    return <span hidden data-hammer-hidden />
   }
 
-  if (!ready) {
+  if (state === 'idle') {
     return (
       <span
         aria-hidden="true"

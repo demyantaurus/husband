@@ -1,0 +1,9 @@
+.offline {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+}

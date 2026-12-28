@@ -1,6 +1,16 @@
 export const STORAGE_TOKEN = 'nail-promo-token'
 export const STORAGE_CODE = 'nail-promo-code'
 export const STORAGE_DISCOUNT = 'nail-promo-discount'
+const STORAGE_CLAIMED = 'nail-promo-claimed'
+
+/** True once this browser has won a promo, even after the code was used. */
+export function hasClaimedPromo(): boolean {
+  try {
+    return Boolean(localStorage.getItem(STORAGE_CODE) || localStorage.getItem(STORAGE_CLAIMED))
+  } catch {
+    return false
+  }
+}
 
 export type StoredPromo = {
   code: string | null
@@ -72,6 +82,7 @@ export function ensureClientToken(): string {
 
 export function persistPromo(code: string, discountPercent: number): void {
   try {
+    localStorage.setItem(STORAGE_CLAIMED, '1')
     localStorage.setItem(STORAGE_CODE, code)
     localStorage.setItem(STORAGE_DISCOUNT, String(discountPercent))
     storedCache = { code, discount: discountPercent }
@@ -84,6 +95,7 @@ export function persistPromo(code: string, discountPercent: number): void {
 /** Clear game promo after it was used in a lead. */
 export function clearStoredPromo(): void {
   try {
+    if (localStorage.getItem(STORAGE_CODE)) localStorage.setItem(STORAGE_CLAIMED, '1')
     localStorage.removeItem(STORAGE_CODE)
     localStorage.removeItem(STORAGE_DISCOUNT)
   } catch {

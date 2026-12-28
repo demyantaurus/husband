@@ -4,7 +4,9 @@ import Image from 'next/image'
 import { useCallback, useEffect, useId, useState } from 'react'
 
 import {
+  chromeIntentUrl,
   isIos,
+  isYandexAndroid,
   isPwaMode,
   PWA_DISCOUNT_PERCENT,
   PWA_DISMISSED_KEY,
@@ -17,6 +19,7 @@ import { Button } from '@/shared/ui/Button'
 import styles from './PwaInstallPrompt.module.css'
 
 const SHOW_DELAY_MS = 4000
+const TAPE_MARKS = Array.from({ length: 14 }, (_, index) => index + 1)
 
 type RelatedApp = { platform: string }
 
@@ -51,14 +54,8 @@ async function hasInstalledApp(): Promise<boolean> {
 
 export function PwaInstallPrompt() {
   const titleId = useId()
-  const [mode, setMode] = useState<'native' | 'ios' | null>(null)
+  const [mode, setMode] = useState<'native' | 'ios' | 'yandex' | null>(null)
   const [showIosSteps, setShowIosSteps] = useState(false)
-
-  useEffect(() => {
-    if (process.env.NODE_ENV === 'production' && 'serviceWorker' in navigator) {
-      navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).catch(() => {})
-    }
-  }, [])
 
   useEffect(() => {
     if (isPwaMode()) {
@@ -73,7 +70,8 @@ export function PwaInstallPrompt() {
     const tryShow = () => {
       if (cancelled || !delayDone) return
       if (readFlag('local', PWA_INSTALLED_KEY) || readFlag('session', PWA_DISMISSED_KEY)) return
-      if (window.__pwaPrompt) setMode('native')
+      if (isYandexAndroid()) setMode('yandex')
+      else if (window.__pwaPrompt) setMode('native')
       else if (isIos()) setMode('ios')
     }
 
@@ -119,6 +117,11 @@ export function PwaInstallPrompt() {
   }, [mode, dismiss])
 
   async function install() {
+    if (mode === 'yandex') {
+      window.location.href = chromeIntentUrl()
+      return
+    }
+
     if (mode === 'ios') {
       setShowIosSteps(true)
       return
@@ -148,6 +151,13 @@ export function PwaInstallPrompt() {
       <div className={styles.tape}>
         <span className={styles.tapeCase} aria-hidden="true" />
         <p className={styles.tapeStrip}>
+          <span className={styles.tapeScale} aria-hidden="true">
+            {TAPE_MARKS.map((mark) => (
+              <span key={mark} className={styles.tapeMark} data-major={mark % 5 === 0 || undefined}>
+                <span>{mark}</span>
+              </span>
+            ))}
+          </span>
           <strong className={styles.tapeValue}>−{PWA_DISCOUNT_PERCENT}%</strong>
           <span className={styles.tapeLabel}>на заказы из приложения</span>
         </p>
@@ -180,7 +190,9 @@ export function PwaInstallPrompt() {
             Мастер на главном экране
           </h2>
           <p className={styles.text}>
-            Добавьте приложение и вызывайте мастера в одно касание.
+            {mode === 'yandex'
+              ? 'Чтобы установить приложение, откройте сайт в Chrome.'
+              : 'Добавьте приложение и вызывайте мастера в одно касание.'}
           </p>
         </div>
       </div>
@@ -209,7 +221,7 @@ export function PwaInstallPrompt() {
         </ol>
       ) : (
         <Button className={styles.install} onClick={install}>
-          Установить приложение
+          {mode === 'yandex' ? 'Открыть в Chrome' : 'Установить приложение'}
         </Button>
       )}
     </aside>

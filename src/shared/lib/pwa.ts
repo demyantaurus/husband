@@ -48,6 +48,17 @@ export function subscribePwaMode(onChange: () => void): () => void {
   }
 }
 
+/** Yandex Browser on Android only creates a shortcut that opens in a regular tab. */
+export function isYandexAndroid(): boolean {
+  const ua = navigator.userAgent
+  return /Android/i.test(ua) && /YaBrowser|YaSearchBrowser/i.test(ua)
+}
+
+export function chromeIntentUrl(): string {
+  const { host, pathname, search } = window.location
+  return `intent://${host}${pathname}${search}#Intent;scheme=https;package=com.android.chrome;end`
+}
+
 export function isIos(): boolean {
   const ua = navigator.userAgent
   return /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)

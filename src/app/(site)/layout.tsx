@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { getActiveAnnouncement } from '@/entities/announcement/api/getAnnouncements'
 import { getReviewStats } from '@/entities/review/api/getReviews'
 import { defaultHome, getHomeContent, getSiteSettings } from '@/entities/settings/api/getSettings'
-import { PwaInstallPrompt } from '@/features/install-pwa'
+import { PwaInstallPrompt, PwaRuntime } from '@/features/install-pwa'
 import { LeadProvider } from '@/features/submit-lead'
 import { applyMinOrder } from '@/shared/config/pricing'
 import { PWA_EARLY_SCRIPT } from '@/shared/lib/pwa'
@@ -31,6 +31,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
       <script dangerouslySetInnerHTML={{ __html: PWA_EARLY_SCRIPT }} />
       <LeadProvider minOrderPrice={settings.minOrderPrice}>
         <ScrollToTop />
+        <PwaRuntime />
         {announcement ? <AnnouncementBar announcement={announcement} /> : null}
         <TopBar
           badge={home.topBar?.badge || defaultHome.topBar.badge}

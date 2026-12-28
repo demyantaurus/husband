@@ -7,6 +7,7 @@ export {
   clearStoredPromo,
   emptyStored,
   ensureClientToken,
+  hasClaimedPromo,
   persistPromo,
   readStoredPromo,
   subscribeStoredPromo,

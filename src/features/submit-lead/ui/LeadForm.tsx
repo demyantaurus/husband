@@ -9,6 +9,7 @@ import {
   clearStoredPromo,
   emptyStored,
   readStoredPromo,
+  hasClaimedPromo,
   subscribeStoredPromo,
 } from '@/features/nail-promo'
 import { formatMinOrder } from '@/shared/config/pricing'
@@ -118,6 +119,7 @@ export function LeadForm({
     readStoredPromo,
     () => emptyStored,
   )
+  const promoClaimed = useSyncExternalStore(subscribeStoredPromo, hasClaimedPromo, () => false)
   const fromPwa = useSyncExternalStore(subscribePwaMode, isPwaMode, () => false)
   const [
     nameValue,
@@ -157,6 +159,11 @@ export function LeadForm({
   function onValid(values: LeadFormValues) {
     setServerError(null)
     clearPhotoError()
+
+    if (!navigator.onLine) {
+      setServerError('Нет интернета. Подключитесь к сети или позвоните мастеру.')
+      return
+    }
 
     startTransition(async () => {
       const formData = new FormData()
@@ -344,11 +351,11 @@ export function LeadForm({
           placeholder="Например ТУК42"
           aria-invalid={Boolean(errors.promoCode)}
         />
-        <span className={styles.hint}>
-          {promoValue && storedPromo.discount
-            ? `Скидка −${storedPromo.discount}% применится к заявке`
-            : 'Забейте гвоздь молотком на главной — получите скидку'}
-        </span>
+        {promoValue && storedPromo.discount ? (
+          <span className={styles.hint}>Скидка −{storedPromo.discount}% применится к заявке</span>
+        ) : promoClaimed ? null : (
+          <span className={styles.hint}>Забейте гвоздь молотком на главной — получите скидку</span>
+        )}
         {errors.promoCode ? (
           <span className={styles.fieldError}>{errors.promoCode.message}</span>
         ) : null}
