@@ -4,9 +4,7 @@ import Image from 'next/image'
 import { useCallback, useEffect, useId, useState } from 'react'
 
 import {
-  chromeIntentUrl,
   isIos,
-  isYandexAndroid,
   isPwaMode,
   PWA_DISCOUNT_PERCENT,
   PWA_DISMISSED_KEY,
@@ -54,7 +52,7 @@ async function hasInstalledApp(): Promise<boolean> {
 
 export function PwaInstallPrompt() {
   const titleId = useId()
-  const [mode, setMode] = useState<'native' | 'ios' | 'yandex' | null>(null)
+  const [mode, setMode] = useState<'native' | 'ios' | null>(null)
   const [showIosSteps, setShowIosSteps] = useState(false)
 
   useEffect(() => {
@@ -70,8 +68,7 @@ export function PwaInstallPrompt() {
     const tryShow = () => {
       if (cancelled || !delayDone) return
       if (readFlag('local', PWA_INSTALLED_KEY) || readFlag('session', PWA_DISMISSED_KEY)) return
-      if (isYandexAndroid()) setMode('yandex')
-      else if (window.__pwaPrompt) setMode('native')
+      if (window.__pwaPrompt) setMode('native')
       else if (isIos()) setMode('ios')
     }
 
@@ -117,11 +114,6 @@ export function PwaInstallPrompt() {
   }, [mode, dismiss])
 
   async function install() {
-    if (mode === 'yandex') {
-      window.location.href = chromeIntentUrl()
-      return
-    }
-
     if (mode === 'ios') {
       setShowIosSteps(true)
       return
@@ -189,11 +181,7 @@ export function PwaInstallPrompt() {
           <h2 id={titleId} className={styles.title}>
             Мастер на главном экране
           </h2>
-          <p className={styles.text}>
-            {mode === 'yandex'
-              ? 'Чтобы установить приложение, откройте сайт в Chrome.'
-              : 'Добавьте приложение и вызывайте мастера в одно касание.'}
-          </p>
+          <p className={styles.text}>Добавьте приложение и вызывайте мастера в одно касание.</p>
         </div>
       </div>
 
@@ -221,7 +209,7 @@ export function PwaInstallPrompt() {
         </ol>
       ) : (
         <Button className={styles.install} onClick={install}>
-          {mode === 'yandex' ? 'Открыть в Chrome' : 'Установить приложение'}
+          Установить приложение
         </Button>
       )}
     </aside>
