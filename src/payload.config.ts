@@ -25,12 +25,14 @@ import { BlogSettings } from './payload/globals/BlogSettings'
 import { HomeContent } from './payload/globals/HomeContent'
 import { SeoDefaults } from './payload/globals/SeoDefaults'
 import { SiteSettings } from './payload/globals/SiteSettings'
+import { payloadSmtpEmail } from './payload/email/smtp'
 import { migrations } from './migrations'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 const blobToken = process.env.BLOB_READ_WRITE_TOKEN
+const email = await payloadSmtpEmail()
 
 export default buildConfig({
   admin: {
@@ -41,6 +43,10 @@ export default buildConfig({
     meta: {
       titleSuffix: ' – Мастер на час',
       description: 'Кабинет бригады: заявки, услуги, контент',
+    },
+    suppressHydrationWarning: true,
+    timezones: {
+      defaultTimezone: process.env.PAYLOAD_ADMIN_TIMEZONE || 'Europe/Minsk',
     },
     components: {
       graphics: {
@@ -84,6 +90,7 @@ export default buildConfig({
   ],
   globals: [SiteSettings, SeoDefaults, HomeContent, BlogSettings],
   editor: lexicalEditor(),
+  email,
   secret: process.env.PAYLOAD_SECRET || 'dev-only-change-me-secret-min-32-chars!!',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
