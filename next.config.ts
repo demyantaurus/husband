@@ -1,14 +1,5 @@
 import { withPayload } from '@payloadcms/next/withPayload'
 import type { NextConfig } from 'next'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
-
-const repoRoot = path.dirname(fileURLToPath(import.meta.url))
-const adminTranslationProvider = path.resolve(
-  repoRoot,
-  'src/payload/admin/translationProvider.tsx',
-)
-
 function siteHostname(): string | null {
   const raw = process.env.NEXT_PUBLIC_SITE_URL
   if (!raw) return null
@@ -73,16 +64,6 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     optimizePackageImports: ['swiper'],
-  },
-  webpack: (webpackConfig, { isServer }) => {
-    if (!isServer) {
-      webpackConfig.resolve ??= {}
-      webpackConfig.resolve.alias = {
-        ...webpackConfig.resolve.alias,
-        '@payloadcms/ui/dist/providers/Translation/index.js': adminTranslationProvider,
-      }
-    }
-    return webpackConfig
   },
   images: {
     formats: ['image/avif', 'image/webp'],
