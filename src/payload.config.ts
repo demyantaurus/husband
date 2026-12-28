@@ -25,6 +25,7 @@ import { BlogSettings } from './payload/globals/BlogSettings'
 import { HomeContent } from './payload/globals/HomeContent'
 import { SeoDefaults } from './payload/globals/SeoDefaults'
 import { SiteSettings } from './payload/globals/SiteSettings'
+import { migrations } from './migrations'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -92,8 +93,11 @@ export default buildConfig({
       // Vercel/Neon often use DATABASE_URL; local/docker use DATABASE_URI.
       connectionString: process.env.DATABASE_URI || process.env.DATABASE_URL || '',
     },
+    migrationDir: path.resolve(dirname, 'migrations'),
     // Only when explicitly requested – interactive Drizzle prompts hang headless runs
     push: process.env.PAYLOAD_PUSH_SCHEMA === 'true',
+    // Applied automatically on serverless cold starts when NODE_ENV=production (Vercel/docker app).
+    prodMigrations: migrations,
   }),
   sharp,
   plugins: [

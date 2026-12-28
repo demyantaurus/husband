@@ -43,6 +43,15 @@ remotePatterns.push({
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  async redirects() {
+    return [
+      {
+        source: '/favicon.ico',
+        destination: '/favicon.svg',
+        permanent: false,
+      },
+    ]
+  },
   async headers() {
     return [
       {
