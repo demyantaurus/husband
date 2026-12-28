@@ -1,9 +1,16 @@
+import Image from 'next/image'
 import React from 'react'
 
 export function AdminIcon() {
   return (
-    <span className="brigade-icon" aria-hidden="true" title="Мастер на час">
-      М
-    </span>
+    <Image
+      unoptimized
+      className="brigade-icon"
+      src="/images/brand/logo.svg"
+      alt=""
+      title="Мастер на час"
+      width={28}
+      height={28}
+    />
   )
 }

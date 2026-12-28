@@ -485,18 +485,10 @@ html[data-theme='dark'] .brigade-dash__tile span {
 }
 
 .brigade-login__mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: inline-block;
   width: 3rem;
   height: 3rem;
   margin-bottom: 0.75rem;
-  border-radius: 12px;
-  background: var(--brigade-yellow);
-  color: var(--brigade-ink);
-  font-family: 'Unbounded', sans-serif;
-  font-weight: 800;
-  font-size: 1.15rem;
 }
 
 .brigade-login__title {
@@ -523,16 +515,9 @@ html[data-theme='dark'] .brigade-dash__tile span {
 }
 
 .brigade-logo__badge {
-  display: inline-grid;
-  place-items: center;
+  display: block;
   width: 2.35rem;
   height: 2.35rem;
-  border-radius: 10px;
-  background: var(--brigade-yellow);
-  color: var(--brigade-ink);
-  font-family: 'Unbounded', sans-serif;
-  font-weight: 800;
-  font-size: 0.95rem;
   flex-shrink: 0;
 }
 
@@ -556,16 +541,9 @@ html[data-theme='dark'] .brigade-dash__tile span {
 }
 
 .brigade-icon {
-  display: grid;
-  place-items: center;
+  display: block;
   width: 1.75rem;
   height: 1.75rem;
-  border-radius: 8px;
-  background: var(--brigade-yellow);
-  color: var(--brigade-ink);
-  font-family: 'Unbounded', sans-serif;
-  font-weight: 800;
-  font-size: 0.85rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

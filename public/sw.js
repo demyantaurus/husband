@@ -1,4 +1,4 @@
-const VERSION = 'v2'
+const VERSION = 'v3'
 const SHELL = `master-shell-${VERSION}`
 const PAGES = `master-pages-${VERSION}`
 const ASSETS = `master-assets-${VERSION}`
