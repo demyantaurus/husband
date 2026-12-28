@@ -546,6 +546,23 @@ html[data-theme='dark'] .brigade-dash__tile span {
   height: 1.75rem;
 }
 
+.brigade-push {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+}
+
+.brigade-push__hint {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.brigade-push__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .nav__link,
   .dashboard__card,

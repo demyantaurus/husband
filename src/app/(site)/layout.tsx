@@ -3,6 +3,7 @@ import { getActiveAnnouncement } from '@/entities/announcement/api/getAnnounceme
 import { getReviewStats } from '@/entities/review/api/getReviews'
 import { defaultHome, getHomeContent, getSiteSettings } from '@/entities/settings/api/getSettings'
 import { PwaInstallPrompt, PwaRuntime } from '@/features/install-pwa'
+import { PushPrompt } from '@/features/push-notifications'
 import { LeadProvider } from '@/features/submit-lead'
 import { applyMinOrder } from '@/shared/config/pricing'
 import { PWA_EARLY_SCRIPT } from '@/shared/lib/pwa'
@@ -54,6 +55,7 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
         />
         <MobileNav phone={settings.phone} phoneHref={settings.phoneHref} />
         <PwaInstallPrompt />
+        <PushPrompt />
       </LeadProvider>
     </div>
   )

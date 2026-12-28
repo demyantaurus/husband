@@ -79,6 +79,8 @@ export interface Config {
     'promo-codes': PromoCode;
     blacklist: Blacklist;
     announcements: Announcement;
+    'push-campaigns': PushCampaign;
+    'push-subscriptions': PushSubscription;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -103,6 +105,8 @@ export interface Config {
     'promo-codes': PromoCodesSelect<false> | PromoCodesSelect<true>;
     blacklist: BlacklistSelect<false> | BlacklistSelect<true>;
     announcements: AnnouncementsSelect<false> | AnnouncementsSelect<true>;
+    'push-campaigns': PushCampaignsSelect<false> | PushCampaignsSelect<true>;
+    'push-subscriptions': PushSubscriptionsSelect<false> | PushSubscriptionsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -640,6 +644,55 @@ export interface Announcement {
   createdAt: string;
 }
 /**
+ * Сохраните уведомление и нажмите «Отправить». Его получат все, кто включил уведомления на сайте или в приложении.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "push-campaigns".
+ */
+export interface PushCampaign {
+  id: number;
+  title: string;
+  body: string;
+  /**
+   * Путь на сайте, например /prices, или полный адрес https://
+   */
+  url?: string | null;
+  /**
+   * Показывается в Chrome, Edge и других браузерах на Android и Windows
+   */
+  image?: (number | null) | Media;
+  audience: 'all' | 'pwa' | 'browser';
+  /**
+   * Сколько ждать, если устройство получателя выключено
+   */
+  ttlHours?: number | null;
+  status?: ('draft' | 'sending' | 'sent') | null;
+  sentCount?: number | null;
+  failedCount?: number | null;
+  removedCount?: number | null;
+  sentAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Устройства, на которых посетители включили push-уведомления.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "push-subscriptions".
+ */
+export interface PushSubscription {
+  id: number;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  os?: string | null;
+  browser?: string | null;
+  isPwa?: boolean | null;
+  lastSeenAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -710,6 +763,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'announcements';
         value: number | Announcement;
+      } | null)
+    | ({
+        relationTo: 'push-campaigns';
+        value: number | PushCampaign;
+      } | null)
+    | ({
+        relationTo: 'push-subscriptions';
+        value: number | PushSubscription;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1048,6 +1109,40 @@ export interface AnnouncementsSelect<T extends boolean = true> {
   published?: T;
   startsAt?: T;
   endsAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "push-campaigns_select".
+ */
+export interface PushCampaignsSelect<T extends boolean = true> {
+  title?: T;
+  body?: T;
+  url?: T;
+  image?: T;
+  audience?: T;
+  ttlHours?: T;
+  status?: T;
+  sentCount?: T;
+  failedCount?: T;
+  removedCount?: T;
+  sentAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "push-subscriptions_select".
+ */
+export interface PushSubscriptionsSelect<T extends boolean = true> {
+  endpoint?: T;
+  p256dh?: T;
+  auth?: T;
+  os?: T;
+  browser?: T;
+  isPwa?: T;
+  lastSeenAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

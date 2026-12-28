@@ -1,6 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 
+import { PushToggle } from '@/features/push-notifications'
 import { OpenLeadButton } from '@/features/submit-lead'
 import { footerNav, mainNav } from '@/shared/config/navigation'
 import { applyMinOrder, buildPricingNotes } from '@/shared/config/pricing'
@@ -54,6 +55,7 @@ export function Footer({ phone, phoneHref, email, workHours, legalName, minOrder
               )
             ) : null}
           </div>
+          <PushToggle />
         </div>
 
         <nav className={styles.navCol} aria-label="Разделы сайта">

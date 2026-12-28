@@ -1,4 +1,5 @@
-const VERSION = 'v3'
+const VERSION = 'v4'
+const PUSH_ONLY = new URL(self.location.href).searchParams.has('push-only')
 const SHELL = `master-shell-${VERSION}`
 const PAGES = `master-pages-${VERSION}`
 const ASSETS = `master-assets-${VERSION}`
@@ -116,6 +117,10 @@ async function warmPage(path, ttl = PAGE_TTL_MS) {
 }
 
 self.addEventListener('install', (event) => {
+  if (PUSH_ONLY) {
+    self.skipWaiting()
+    return
+  }
   event.waitUntil(
     caches
       .open(SHELL)
@@ -212,6 +217,7 @@ async function handleImage(event) {
 }
 
 self.addEventListener('fetch', (event) => {
+  if (PUSH_ONLY) return
   const { request } = event
   if (request.method !== 'GET') return
 
@@ -242,4 +248,99 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(result)
     event.waitUntil(result.catch(() => {}))
   }
+})
+
+function readPush(event) {
+  if (!event.data) return {}
+  try {
+    const payload = event.data.json()
+    return payload.notification || payload
+  } catch {
+    return { body: event.data.text() }
+  }
+}
+
+function safeTarget(value) {
+  try {
+    const url = new URL(value || '/', self.location.origin)
+    return url.protocol === 'https:' || url.origin === self.location.origin ? url.href : '/'
+  } catch {
+    return '/'
+  }
+}
+
+self.addEventListener('push', (event) => {
+  const data = readPush(event)
+  const title = data.title || 'Мастер на час'
+  const options = {
+    body: data.body || '',
+    icon: '/pwa/icon-192.png',
+    badge: '/pwa/badge-96.png',
+    lang: 'ru',
+    dir: 'ltr',
+    data: { url: safeTarget((data.data && data.data.path) || data.navigate || data.url) },
+  }
+  if (data.tag) options.tag = data.tag
+  if (data.image) options.image = data.image
+
+  event.waitUntil(
+    self.registration.showNotification(title, options).catch(() =>
+      self.registration.showNotification(title, { body: options.body, data: options.data }),
+    ),
+  )
+})
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close()
+  const target = new URL(safeTarget(event.notification.data && event.notification.data.url), self.location.origin)
+
+  event.waitUntil(
+    (async () => {
+      if (target.origin === self.location.origin) {
+        const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+        const client = windows.find((item) => new URL(item.url).origin === target.origin)
+        if (client) {
+          try {
+            const focused = await client.focus()
+            if (focused.url !== target.href) await focused.navigate(target.href)
+            return
+          } catch {
+            /* fall through to a new window */
+          }
+        }
+      }
+      await self.clients.openWindow(target.href)
+    })(),
+  )
+})
+
+function decodeKey(value) {
+  const padded = (value + '='.repeat((4 - (value.length % 4)) % 4)).replace(/-/g, '+').replace(/_/g, '/')
+  return Uint8Array.from(atob(padded), (char) => char.charCodeAt(0))
+}
+
+self.addEventListener('pushsubscriptionchange', (event) => {
+  event.waitUntil(
+    (async () => {
+      let subscription = event.newSubscription || (await self.registration.pushManager.getSubscription())
+      if (!subscription) {
+        const response = await fetch('/api/push/subscription')
+        const { publicKey } = await response.json()
+        subscription = await self.registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: decodeKey(publicKey),
+        })
+      }
+      const json = subscription.toJSON()
+      await fetch('/api/push/subscription', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          endpoint: json.endpoint,
+          keys: json.keys,
+          previousEndpoint: event.oldSubscription ? event.oldSubscription.endpoint : undefined,
+        }),
+      })
+    })(),
+  )
 })

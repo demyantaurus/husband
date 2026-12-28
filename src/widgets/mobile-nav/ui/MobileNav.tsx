@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from 'react'
 
+import { PushToggle } from '@/features/push-notifications'
 import { useLeadModal } from '@/features/submit-lead'
 import { mainNav, type NavLink } from '@/shared/config/navigation'
 import { lockBodyScroll } from '@/shared/lib/lock-body-scroll'
@@ -176,6 +177,9 @@ export function MobileNav({ phone, phoneHref }: MobileNavProps) {
                 </Link>
               ))}
             </nav>
+            <div className={styles.push}>
+              <PushToggle />
+            </div>
             {phoneHref ? (
               <a className={styles.call} href={`tel:${phoneHref}`} onClick={close}>
                 <Icon name="phone" />

@@ -147,7 +147,7 @@ export function PwaInstallPrompt() {
   if (!mode) return null
 
   return (
-    <aside className={styles.root} aria-labelledby={titleId}>
+    <aside className={styles.root} aria-labelledby={titleId} data-pwa-prompt>
       <div className={styles.tape}>
         <span className={styles.tapeCase} aria-hidden="true" />
         <p className={styles.tapeStrip}>

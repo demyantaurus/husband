@@ -191,6 +191,15 @@
   color: inherit;
 }
 
+.push:empty {
+  display: none;
+}
+
+.push > div,
+.push button {
+  width: 100%;
+}
+
 .call {
   display: flex;
   align-items: center;

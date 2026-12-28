@@ -15,6 +15,8 @@ import { Leads } from './payload/collections/Leads'
 import { Media } from './payload/collections/Media'
 import { Posts } from './payload/collections/Posts'
 import { PromoCodes } from './payload/collections/PromoCodes'
+import { PushCampaigns } from './payload/collections/PushCampaigns'
+import { PushSubscriptions } from './payload/collections/PushSubscriptions'
 import { Reviews } from './payload/collections/Reviews'
 import { ServiceCategories } from './payload/collections/ServiceCategories'
 import { Services } from './payload/collections/Services'
@@ -76,6 +78,8 @@ export default buildConfig({
     PromoCodes,
     Blacklist,
     Announcements,
+    PushCampaigns,
+    PushSubscriptions,
   ],
   globals: [SiteSettings, SeoDefaults, HomeContent, BlogSettings],
   editor: lexicalEditor(),
