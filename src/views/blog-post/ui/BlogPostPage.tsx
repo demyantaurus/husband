@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { getPostBySlug } from '@/entities/post/api/getPosts'
@@ -12,6 +11,7 @@ import { asMedia } from '@/shared/lib/media'
 import { buildBreadcrumbSchema } from '@/shared/lib/seo-schema'
 import { renderSimpleMarkdown } from '@/shared/lib/simple-markdown'
 import { AdaptiveImage } from '@/shared/ui/AdaptiveImage'
+import { BackLink } from '@/shared/ui/BackLink'
 import { Container } from '@/shared/ui/Container'
 import { JsonLd } from '@/shared/ui/JsonLd'
 import { LeadSection } from '@/widgets/lead-section'
@@ -64,9 +64,7 @@ export async function BlogPostPage({ slug }: BlogPostPageProps) {
       <header className={styles.stage} data-has-cover={hasCover || undefined}>
         <Container className={styles.stageGrid}>
           <div className={styles.copy}>
-            <Link href="/blog" className={styles.back}>
-              <span aria-hidden="true">←</span> Все статьи
-            </Link>
+            <BackLink href="/blog" tone="dark" className={styles.back} />
 
             <p className={styles.meta}>
               <span className={styles.metaLabel}>Блог</span>

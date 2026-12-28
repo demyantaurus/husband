@@ -20,16 +20,18 @@ export function useAntiBot() {
   }, [])
 
   useEffect(() => {
-    let active = true
-    void getFormChallenge()
+    let cancelled = false
+
+    getFormChallenge()
       .then((next) => {
-        if (active) setToken(next)
+        if (!cancelled) setToken(next)
       })
       .catch(() => {
-        if (active) setToken('')
+        if (!cancelled) setToken('')
       })
+
     return () => {
-      active = false
+      cancelled = true
     }
   }, [])
 

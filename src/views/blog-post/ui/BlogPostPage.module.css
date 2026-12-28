@@ -40,21 +40,7 @@
 }
 
 .back {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  width: fit-content;
   margin-bottom: 1.1rem;
-  color: color-mix(in srgb, #f8fafc 68%, transparent);
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 0.82rem;
-  text-decoration: none;
-  transition: color 0.2s var(--ease-out);
-}
-
-.back:hover {
-  color: var(--color-accent);
 }
 
 .meta {

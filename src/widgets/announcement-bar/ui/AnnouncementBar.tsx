@@ -10,18 +10,18 @@ import styles from './AnnouncementBar.module.css'
 
 const storageKey = (id: string | number) => `announcement-dismissed:${id}`
 
-function subscribeAnnouncements(onStoreChange: () => void) {
+function subscribeDismissed(onStoreChange: () => void) {
   window.addEventListener('storage', onStoreChange)
   return () => window.removeEventListener('storage', onStoreChange)
 }
 
-function shouldShow(announcement: AnnouncementItem): boolean {
+function isDismissedInStorage(announcement: AnnouncementItem): boolean {
+  if (!announcement.dismissible) return false
   try {
-    if (announcement.dismissible && localStorage.getItem(storageKey(announcement.id))) return false
+    return Boolean(localStorage.getItem(storageKey(announcement.id)))
   } catch {
-    /* private mode */
+    return false
   }
-  return true
 }
 
 type AnnouncementBarProps = {
@@ -29,13 +29,12 @@ type AnnouncementBarProps = {
 }
 
 export function AnnouncementBar({ announcement }: AnnouncementBarProps) {
-  const [dismissed, setDismissed] = useState(false)
-  const storedVisible = useSyncExternalStore(
-    subscribeAnnouncements,
-    () => shouldShow(announcement),
-    () => false,
+  const storedDismissed = useSyncExternalStore(
+    subscribeDismissed,
+    () => isDismissedInStorage(announcement),
+    () => true,
   )
-  const visible = storedVisible && !dismissed
+  const [dismissedNow, setDismissedNow] = useState(false)
 
   const dismiss = () => {
     try {
@@ -43,10 +42,10 @@ export function AnnouncementBar({ announcement }: AnnouncementBarProps) {
     } catch {
       /* private mode */
     }
-    setDismissed(true)
+    setDismissedNow(true)
   }
 
-  if (!visible) return null
+  if (storedDismissed || dismissedNow) return null
 
   const link = announcement.linkHref?.trim()
   const isExternal = Boolean(link && /^https?:\/\//i.test(link))

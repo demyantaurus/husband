@@ -28,14 +28,15 @@ function ProgressiveImageFrame({
   ...rest
 }: ProgressiveImageProps) {
   const key = srcKey(rest.src)
-  const [loaded, setLoaded] = useState(false)
+  const [loadedKey, setLoadedKey] = useState<string | null>(null)
+  const loaded = loadedKey === key
 
   const markLoaded = useCallback(
     (event?: SyntheticEvent<HTMLImageElement>) => {
-      setLoaded(true)
+      setLoadedKey(key)
       if (event) onLoad?.(event)
     },
-    [onLoad],
+    [key, onLoad],
   )
 
   // Same URL as LQIP → skip blur overlay (avoids permanent frosted look).
@@ -66,7 +67,7 @@ function ProgressiveImageFrame({
         }}
         onError={() => {
           // Reveal layout even if the asset 404s (fallback handled upstream).
-          setLoaded(true)
+          setLoadedKey(key)
         }}
       />
     </span>
