@@ -40,7 +40,7 @@ export function usePush() {
     } catch (cause) {
       setError(
         cause instanceof DOMException && cause.name === 'AbortError' && navigator.onLine
-          ? 'Этот браузер не смог подключить уведомления. Попробуйте открыть сайт в Chrome или Firefox.'
+          ? 'Этот браузер не смог подключить уведомления. Установите приложение на главный экран или попробуйте другой браузер.'
           : 'Не удалось включить уведомления. Проверьте интернет и попробуйте ещё раз.',
       )
     } finally {
