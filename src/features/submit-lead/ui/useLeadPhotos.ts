@@ -25,7 +25,10 @@ export function useLeadPhotos() {
   const [photos, setPhotos] = useState<LeadPhotoItem[]>([])
   const [photoError, setPhotoError] = useState<string | null>(null)
   const photosRef = useRef(photos)
-  photosRef.current = photos
+
+  useEffect(() => {
+    photosRef.current = photos
+  }, [photos])
 
   useEffect(() => {
     return () => {
@@ -40,7 +43,7 @@ export function useLeadPhotos() {
     if (!files?.length) return
 
     const incoming = Array.from(files)
-    const room = LEAD_PHOTO_MAX_COUNT - photosRef.current.length
+    const room = LEAD_PHOTO_MAX_COUNT - photos.length
     if (room <= 0) {
       setPhotoError(`Можно прикрепить не больше ${LEAD_PHOTO_MAX_COUNT} фото`)
       return
@@ -65,14 +68,20 @@ export function useLeadPhotos() {
       url: canPreview(file) ? URL.createObjectURL(file) : null,
     }))
 
-    setPhotos((prev) => [...prev, ...next])
+    setPhotos((prev) => {
+      const merged = [...prev, ...next]
+      photosRef.current = merged
+      return merged
+    })
   }
 
   function removePhoto(id: string) {
     setPhotos((prev) => {
       const target = prev.find((item) => item.id === id)
       if (target?.url) URL.revokeObjectURL(target.url)
-      return prev.filter((item) => item.id !== id)
+      const next = prev.filter((item) => item.id !== id)
+      photosRef.current = next
+      return next
     })
     setPhotoError(null)
   }
@@ -86,6 +95,7 @@ export function useLeadPhotos() {
       for (const item of prev) {
         if (item.url) URL.revokeObjectURL(item.url)
       }
+      photosRef.current = []
       return []
     })
     setPhotoError(null)

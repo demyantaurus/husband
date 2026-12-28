@@ -8,6 +8,7 @@ import { asMedia } from '@/shared/lib/media'
 import { serviceFallbackImageSrc } from '@/shared/lib/service-fallback-image'
 import { buildBreadcrumbSchema, buildServiceSchema } from '@/shared/lib/seo-schema'
 import { AdaptiveImage } from '@/shared/ui/AdaptiveImage'
+import { BackLink } from '@/shared/ui/BackLink'
 import { Container } from '@/shared/ui/Container'
 import { JsonLd } from '@/shared/ui/JsonLd'
 import { MinVisitNote } from '@/shared/ui/MinVisitNote'
@@ -52,6 +53,9 @@ export async function ServiceDetailPage({ slug }: ServiceDetailPageProps) {
       />
 
       <article className={styles.root}>
+        <Container className={styles.toolbar}>
+          <BackLink href="/services" />
+        </Container>
         <Container className={styles.layout}>
           <div className={styles.mediaCol}>
             <div className={styles.media}>
