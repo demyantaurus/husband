@@ -324,3 +324,39 @@ export async function notifyMonthlyAchievementsTelegram(
 ): Promise<SendTelegramResult> {
   return sendTelegramMessage(formatMonthlyAchievementsMessage(stats));
 }
+
+export type ExternalReviewTelegramPayload = {
+  id: string | number;
+  boardLabel: string;
+  sourceTitle: string;
+  authorName: string;
+  rating?: number | null;
+  text: string;
+  listingTitle?: string | null;
+  reviewUrl?: string | null;
+};
+
+export function formatExternalReviewTelegramMessage(
+  review: ExternalReviewTelegramPayload,
+): string {
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const lines = [
+    `⭐ Новый отзыв на ${review.boardLabel}`,
+    "",
+    `Страница: ${review.sourceTitle}`,
+    `Автор: ${review.authorName}`,
+  ];
+
+  if (review.rating != null && Number.isFinite(Number(review.rating))) {
+    const stars = "★".repeat(Math.max(1, Math.min(5, Math.round(review.rating))));
+    lines.push(`Оценка: ${stars} (${review.rating}/5)`);
+  }
+  if (review.listingTitle) lines.push(`Объявление: ${review.listingTitle}`);
+  lines.push(`Текст: ${review.text}`, "");
+  if (review.reviewUrl) lines.push(`Отзыв: ${review.reviewUrl}`);
+  lines.push(
+    `Кабинет: ${siteUrl}/admin/collections/external-reviews/${review.id}`,
+  );
+
+  return lines.join("\n");
+}

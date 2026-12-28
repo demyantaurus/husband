@@ -72,6 +72,8 @@ export interface Config {
     'service-categories': ServiceCategory;
     services: Service;
     reviews: Review;
+    'review-sources': ReviewSource;
+    'external-reviews': ExternalReview;
     posts: Post;
     faq: Faq;
     customers: Customer;
@@ -98,6 +100,8 @@ export interface Config {
     'service-categories': ServiceCategoriesSelect<false> | ServiceCategoriesSelect<true>;
     services: ServicesSelect<false> | ServicesSelect<true>;
     reviews: ReviewsSelect<false> | ReviewsSelect<true>;
+    'review-sources': ReviewSourcesSelect<false> | ReviewSourcesSelect<true>;
+    'external-reviews': ExternalReviewsSelect<false> | ExternalReviewsSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     faq: FaqSelect<false> | FaqSelect<true>;
     customers: CustomersSelect<false> | CustomersSelect<true>;
@@ -121,12 +125,14 @@ export interface Config {
     'seo-defaults': SeoDefault;
     'home-content': HomeContent;
     'blog-settings': BlogSetting;
+    'review-monitor': ReviewMonitor;
   };
   globalsSelect: {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     'seo-defaults': SeoDefaultsSelect<false> | SeoDefaultsSelect<true>;
     'home-content': HomeContentSelect<false> | HomeContentSelect<true>;
     'blog-settings': BlogSettingsSelect<false> | BlogSettingsSelect<true>;
+    'review-monitor': ReviewMonitorSelect<false> | ReviewMonitorSelect<true>;
   };
   locale: null;
   widgets: {
@@ -543,6 +549,60 @@ export interface PromoCode {
   createdAt: string;
 }
 /**
+ * Добавьте ссылку на своё объявление или профиль: Куфар, Онлайнер Услуги или другая площадка. Раз в день система проверяет новые отзывы.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "review-sources".
+ */
+export interface ReviewSource {
+  id: number;
+  /**
+   * Как показывать в сводке, например «Куфар — мастер на час»
+   */
+  title: string;
+  /**
+   * Куфар: https://www.kufar.by/item/… или https://www.kufar.by/user/… Онлайнер: https://s.onliner.by/profiles/…
+   */
+  url: string;
+  /**
+   * Определяется автоматически по ссылке
+   */
+  board: 'kufar' | 'onliner' | 'other';
+  enabled?: boolean | null;
+  notes?: string | null;
+  /**
+   * После первой успешной проверки новые отзывы начинают приходить в бот.
+   */
+  baselineCompleted?: boolean | null;
+  lastSyncedAt?: string | null;
+  lastFoundCount?: number | null;
+  lastError?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Отзывы, собранные с Куфара, Онлайнера и других площадок. Нужны для анализа, на сайт сами не публикуются.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "external-reviews".
+ */
+export interface ExternalReview {
+  id: number;
+  authorName: string;
+  text: string;
+  rating?: number | null;
+  board: 'kufar' | 'onliner' | 'other';
+  source: number | ReviewSource;
+  reviewedAt?: string | null;
+  reviewUrl?: string | null;
+  listingTitle?: string | null;
+  fingerprint: string;
+  firstSeenAt?: string | null;
+  notifiedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Статьи блога. На сайте видны только опубликованные.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -735,6 +795,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'reviews';
         value: number | Review;
+      } | null)
+    | ({
+        relationTo: 'review-sources';
+        value: number | ReviewSource;
+      } | null)
+    | ({
+        relationTo: 'external-reviews';
+        value: number | ExternalReview;
       } | null)
     | ({
         relationTo: 'posts';
@@ -964,6 +1032,42 @@ export interface ReviewsSelect<T extends boolean = true> {
   telegramSentAt?: T;
   telegramError?: T;
   resendTelegram?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "review-sources_select".
+ */
+export interface ReviewSourcesSelect<T extends boolean = true> {
+  title?: T;
+  url?: T;
+  board?: T;
+  enabled?: T;
+  notes?: T;
+  baselineCompleted?: T;
+  lastSyncedAt?: T;
+  lastFoundCount?: T;
+  lastError?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "external-reviews_select".
+ */
+export interface ExternalReviewsSelect<T extends boolean = true> {
+  authorName?: T;
+  text?: T;
+  rating?: T;
+  board?: T;
+  source?: T;
+  reviewedAt?: T;
+  reviewUrl?: T;
+  listingTitle?: T;
+  fingerprint?: T;
+  firstSeenAt?: T;
+  notifiedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -1351,6 +1455,24 @@ export interface BlogSetting {
   createdAt?: string | null;
 }
 /**
+ * Ежедневная проверка отзывов под объявлениями на Куфаре, Онлайнере и других площадках. Выключите, чтобы остановить автозапуск и уведомления.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "review-monitor".
+ */
+export interface ReviewMonitor {
+  id: number;
+  /**
+   * Если выключено, ежедневная проверка не запускается и бот не присылает новые отзывы. Список страниц и уже собранные отзывы сохраняются.
+   */
+  enabled?: boolean | null;
+  notifyTelegram?: boolean | null;
+  lastRunAt?: string | null;
+  lastRunStatus?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings_select".
  */
@@ -1499,6 +1621,19 @@ export interface HomeContentSelect<T extends boolean = true> {
 export interface BlogSettingsSelect<T extends boolean = true> {
   title?: T;
   lead?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "review-monitor_select".
+ */
+export interface ReviewMonitorSelect<T extends boolean = true> {
+  enabled?: T;
+  notifyTelegram?: T;
+  lastRunAt?: T;
+  lastRunStatus?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

@@ -28,6 +28,11 @@ const QUICK = [
     desc: 'Модерация',
   },
   {
+    href: '/admin/external-reviews',
+    title: 'Площадки',
+    desc: 'Куфар, Онлайнер и другие',
+  },
+  {
     href: '/admin/globals/site-settings',
     title: 'Настройки',
     desc: 'Телефон и контакты',

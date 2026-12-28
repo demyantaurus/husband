@@ -17,12 +17,15 @@ import { Posts } from './payload/collections/Posts'
 import { PromoCodes } from './payload/collections/PromoCodes'
 import { PushCampaigns } from './payload/collections/PushCampaigns'
 import { PushSubscriptions } from './payload/collections/PushSubscriptions'
+import { ExternalReviews } from './payload/collections/ExternalReviews'
+import { ReviewSources } from './payload/collections/ReviewSources'
 import { Reviews } from './payload/collections/Reviews'
 import { ServiceCategories } from './payload/collections/ServiceCategories'
 import { Services } from './payload/collections/Services'
 import { Users } from './payload/collections/Users'
 import { BlogSettings } from './payload/globals/BlogSettings'
 import { HomeContent } from './payload/globals/HomeContent'
+import { ReviewMonitor } from './payload/globals/ReviewMonitor'
 import { SeoDefaults } from './payload/globals/SeoDefaults'
 import { SiteSettings } from './payload/globals/SiteSettings'
 import { payloadSmtpEmail } from './payload/email/smtp'
@@ -55,7 +58,10 @@ export default buildConfig({
       },
       beforeLogin: ['/payload/admin/AdminLoginIntro#AdminLoginIntro'],
       beforeDashboard: ['/payload/admin/AdminDashboardBanner#AdminDashboardBanner'],
-      afterNavLinks: ['/payload/admin/OrderStatsNavLink#OrderStatsNavLink'],
+      afterNavLinks: [
+        '/payload/admin/OrderStatsNavLink#OrderStatsNavLink',
+        '/payload/admin/ExternalReviewsNavLink#ExternalReviewsNavLink',
+      ],
       views: {
         orderStats: {
           Component: '/payload/admin/OrderStatsView#OrderStatsView',
@@ -63,6 +69,14 @@ export default buildConfig({
           meta: {
             title: 'Статистика заказов',
             description: 'Свод по заявкам, суммам, статусам и источникам',
+          },
+        },
+        externalReviews: {
+          Component: '/payload/admin/ExternalReviewsView#ExternalReviewsView',
+          path: '/external-reviews',
+          meta: {
+            title: 'Отзывы с площадок',
+            description: 'Сводка отзывов с Куфара, Онлайнера и других площадок',
           },
         },
       },
@@ -78,6 +92,8 @@ export default buildConfig({
     ServiceCategories,
     Services,
     Reviews,
+    ReviewSources,
+    ExternalReviews,
     Posts,
     Faq,
     Customers,
@@ -88,7 +104,7 @@ export default buildConfig({
     PushCampaigns,
     PushSubscriptions,
   ],
-  globals: [SiteSettings, SeoDefaults, HomeContent, BlogSettings],
+  globals: [SiteSettings, SeoDefaults, HomeContent, BlogSettings, ReviewMonitor],
   editor: lexicalEditor(),
   email,
   secret: process.env.PAYLOAD_SECRET || 'dev-only-change-me-secret-min-32-chars!!',

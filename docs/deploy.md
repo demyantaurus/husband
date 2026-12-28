@@ -11,7 +11,7 @@
 | `DATABASE_URI` / `POSTGRES_*` | да | Postgres (в Compose задаётся через `POSTGRES_*`) |
 | `TELEGRAM_BOT_TOKEN` | для заявок | токен BotFather |
 | `TELEGRAM_CHAT_ID` | для заявок | id чата/группы |
-| `CRON_SECRET` | для месячного отчёта | секрет Vercel Cron (`Authorization: Bearer`) |
+| `CRON_SECRET` | для cron | секрет Vercel Cron (`Authorization: Bearer`): месячный отчёт и ежедневная проверка отзывов |
 | `NEXT_PUBLIC_YANDEX_METRIKA_ID` | нет | Метрика |
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | нет | GA4 |
 
@@ -56,3 +56,9 @@ example.ru {
 3. Форма заявки → запись в `/admin` → сообщение в Telegram  
 4. `/api/health` → `{"ok":true,"db":true,...}`  
 5. Lighthouse / Rich Results (JSON-LD на главной и услугах)
+
+## Отзывы с площадок
+
+В админке: **Настройки → Мониторинг отзывов** (можно выключить ежедневную проверку), **Страницы с отзывами** (ссылки на объявления Куфара, профили Онлайнера и аналогичные страницы), сводка **Отзывы с площадок**.
+
+Vercel Cron раз в сутки вызывает `/api/cron/external-reviews`. Нужны `CRON_SECRET` и, для уведомлений, `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID`. На проде схема применяется миграциями Payload при старте; локально и в Docker-сиде по-прежнему можно использовать `PAYLOAD_PUSH_SCHEMA=true`.
