@@ -1,13 +1,16 @@
 import { ImageResponse } from 'next/og'
 
+import { getMinOrder } from '@/shared/api/minOrder'
+import { formatMinOrder } from '@/shared/config/pricing'
 import { siteConfig } from '@/shared/config/site'
 
-export const runtime = 'edge'
+export const dynamic = 'force-dynamic'
 export const alt = `${siteConfig.name} – мастер на час в Минске`
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
-export default function OpenGraphImage() {
+export default async function OpenGraphImage() {
+  const minOrder = formatMinOrder(await getMinOrder())
   return new ImageResponse(
     (
       <div
@@ -44,7 +47,7 @@ export default function OpenGraphImage() {
           </div>
         </div>
         <div style={{ fontSize: 22, color: 'rgba(248,250,252,0.55)' }}>
-          Минск от 50 руб. · Минский р-н — индивидуально
+          {`Минск от ${minOrder} руб. · Минский р-н — индивидуально`}
         </div>
       </div>
     ),

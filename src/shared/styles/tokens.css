@@ -53,4 +53,6 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-fast: 150ms;
   --duration-base: 480ms;
+
+  --mobile-nav-height: calc(4rem + env(safe-area-inset-bottom, 0px));
 }

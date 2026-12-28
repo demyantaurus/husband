@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import type { Metadata, Viewport } from 'next'
 
 import { getSeoDefaults } from '@/entities/settings/api/getSettings'
+import { withMinOrder } from '@/shared/api/minOrder'
 import { siteConfig } from '@/shared/config/site'
 import { absoluteMediaUrl, type MediaLike } from '@/shared/lib/media'
 import { fontClassNames } from '@/shared/config/fonts'
@@ -14,7 +15,7 @@ export const viewport: Viewport = {
 }
 
 export async function generateMetadata(): Promise<Metadata> {
-  let description: string = siteConfig.description
+  let description: string = await withMinOrder(siteConfig.description)
   let titleTemplate = `%s – ${siteConfig.name}`
   let keywords: string[] = [...siteConfig.seoAliases]
   let ogImage: string | undefined
@@ -77,6 +78,12 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     icons: {
       icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }],
+      apple: [{ url: '/pwa/apple-touch-icon.png', sizes: '180x180' }],
+    },
+    appleWebApp: {
+      capable: true,
+      title: siteConfig.shortName,
+      statusBarStyle: 'default',
     },
     // Do NOT set canonical here – each route must declare its own.
   }

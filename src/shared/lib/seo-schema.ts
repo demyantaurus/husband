@@ -1,3 +1,4 @@
+import { applyMinOrder, formatMinOrder } from '@/shared/config/pricing'
 import { siteConfig } from '@/shared/config/site'
 
 type LocalBusinessInput = {
@@ -7,9 +8,10 @@ type LocalBusinessInput = {
   areaServed?: string | null
   ratingValue?: number | null
   reviewCount?: number | null
+  minOrderPrice?: number | null
 }
 
-export function buildOrganizationSchema() {
+export function buildOrganizationSchema(minOrderPrice?: number | null) {
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
@@ -17,11 +19,11 @@ export function buildOrganizationSchema() {
     alternateName: [...siteConfig.seoAliases],
     url: siteConfig.url,
     logo: `${siteConfig.url}/images/brand/logo.svg`,
-    description: siteConfig.description,
+    description: applyMinOrder(siteConfig.description, minOrderPrice),
   }
 }
 
-export function buildWebSiteSchema() {
+export function buildWebSiteSchema(minOrderPrice?: number | null) {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
@@ -29,7 +31,7 @@ export function buildWebSiteSchema() {
     alternateName: [...siteConfig.seoAliases],
     url: siteConfig.url,
     inLanguage: siteConfig.language,
-    description: siteConfig.description,
+    description: applyMinOrder(siteConfig.description, minOrderPrice),
     publisher: {
       '@type': 'Organization',
       name: siteConfig.name,
@@ -39,16 +41,17 @@ export function buildWebSiteSchema() {
 }
 
 export function buildLocalBusinessSchema(input: LocalBusinessInput = {}) {
+  const { minOrderPrice } = input
   const schema: Record<string, unknown> = {
     '@context': 'https://schema.org',
     '@type': 'HomeAndConstructionBusiness',
     '@id': `${siteConfig.url}/#business`,
     name: siteConfig.name,
     alternateName: [...siteConfig.seoAliases],
-    description: siteConfig.description,
+    description: applyMinOrder(siteConfig.description, minOrderPrice),
     url: siteConfig.url,
     image: `${siteConfig.url}/images/hero-banner.jpg`,
-    priceRange: 'от 50 руб.',
+    priceRange: `от ${formatMinOrder(minOrderPrice)} руб.`,
     areaServed: [
       { '@type': 'City', name: 'Минск' },
       { '@type': 'AdministrativeArea', name: 'Минский район' },

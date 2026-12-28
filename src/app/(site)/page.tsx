@@ -1,11 +1,12 @@
 import type { Metadata } from 'next'
 
 import { getSeoDefaults } from '@/entities/settings/api/getSettings'
+import { withMinOrder } from '@/shared/api/minOrder'
 import { siteConfig } from '@/shared/config/site'
 import { HomePage } from '@/views/home'
 
 export async function generateMetadata(): Promise<Metadata> {
-  let description = siteConfig.description
+  let description = await withMinOrder(siteConfig.description)
   try {
     const seo = await getSeoDefaults()
     description = seo.defaultDescription || description

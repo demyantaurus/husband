@@ -128,6 +128,88 @@
     0 1px 2px rgba(23, 34, 42, 0.04);
 }
 
+.contactMethod {
+  container-type: inline-size;
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.contactLegend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  color: var(--color-ink-muted);
+}
+
+.contactOptions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+
+@container (min-width: 24rem) {
+  .contactOptions {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.contactOption {
+  position: relative;
+  display: block;
+  cursor: pointer;
+}
+
+.contactInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.contactChip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.4rem;
+  border: 1.5px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-bg) 55%, var(--color-bg-elevated));
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 0.92rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.contactInput:hover + .contactChip {
+  border-color: color-mix(in srgb, var(--color-ink) 22%, var(--color-line));
+}
+
+.contactInput:checked + .contactChip {
+  border-color: var(--color-accent-ink);
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-weight: 700;
+}
+
+.contactInput:focus-visible + .contactChip {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-ink) 35%, transparent);
+}
+
 .required {
   color: var(--color-danger);
   font-weight: 800;
@@ -442,7 +524,8 @@
   .dropzone,
   .previewRemove,
   .field input,
-  .field textarea {
+  .field textarea,
+  .contactChip {
     transition: none;
   }
 

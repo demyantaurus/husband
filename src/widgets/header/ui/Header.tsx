@@ -7,7 +7,6 @@ import { useEffect, useState } from 'react'
 import { OpenLeadButton } from '@/features/submit-lead'
 import { mainNav } from '@/shared/config/navigation'
 import { siteConfig } from '@/shared/config/site'
-import { lockBodyScroll } from '@/shared/lib/lock-body-scroll'
 import { Container } from '@/shared/ui/Container'
 
 import styles from './Header.module.css'
@@ -21,7 +20,6 @@ type HeaderProps = {
 
 export function Header({ phone, phoneHref, rating, reviewCount }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 16)
@@ -32,28 +30,6 @@ export function Header({ phone, phoneHref, rating, reviewCount }: HeaderProps) {
       window.removeEventListener('scroll', onScroll)
     }
   }, [])
-
-  useEffect(() => {
-    if (!menuOpen) return
-
-    const unlock = lockBodyScroll()
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMenuOpen(false)
-    }
-    const onResize = () => {
-      if (window.matchMedia('(min-width: 960px)').matches) {
-        setMenuOpen(false)
-      }
-    }
-
-    window.addEventListener('keydown', onKey)
-    window.addEventListener('resize', onResize)
-    return () => {
-      unlock()
-      window.removeEventListener('keydown', onKey)
-      window.removeEventListener('resize', onResize)
-    }
-  }, [menuOpen])
 
   return (
     <header className={styles.root} data-scrolled={scrolled || undefined}>
@@ -98,66 +74,29 @@ export function Header({ phone, phoneHref, rating, reviewCount }: HeaderProps) {
           <OpenLeadButton className={styles.cta} sourcePage="header">
             Оставить заявку
           </OpenLeadButton>
-          <button
-            type="button"
-            className={styles.menuBtn}
-            aria-expanded={menuOpen}
-            aria-controls="mobile-nav"
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            <span className={styles.menuBtnLabel}>{menuOpen ? 'Закрыть' : 'Меню'}</span>
-            <span className={styles.burger} data-open={menuOpen || undefined} aria-hidden="true">
-              <i />
-              <i />
-            </span>
-          </button>
-        </div>
-      </Container>
-
-      {menuOpen ? (
-        <button
-          type="button"
-          className={styles.overlay}
-          aria-label="Закрыть меню"
-          tabIndex={-1}
-          onClick={() => setMenuOpen(false)}
-        />
-      ) : null}
-
-      <div
-        id="mobile-nav"
-        className={styles.mobilePanel}
-        data-open={menuOpen || undefined}
-        data-scroll-lock-scrollable
-        hidden={!menuOpen}
-      >
-        <Container className={styles.mobileInner}>
-          <nav className={styles.mobileNav} aria-label="Мобильная навигация">
-            {mainNav.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={styles.mobileLink}
-                onClick={() => setMenuOpen(false)}
+          {phoneHref ? (
+            <a
+              className={styles.mobileCall}
+              href={`tel:${phoneHref}`}
+              aria-label={phone ? `Позвонить ${phone}` : 'Позвонить'}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
               >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-          {phoneHref && phone ? (
-            <a className={styles.mobilePhone} href={`tel:${phoneHref}`}>
-              {phone}
+                <path d="M6.5 4h3l1.5 4-2 1.3a10 10 0 0 0 5.7 5.7l1.3-2 4 1.5v3a1.5 1.5 0 0 1-1.6 1.5C10.9 18.5 5.5 13.1 5 5.6A1.5 1.5 0 0 1 6.5 4z" />
+              </svg>
             </a>
           ) : null}
-          <OpenLeadButton
-            className={styles.mobileCta}
-            sourcePage="header"
-            onClick={() => setMenuOpen(false)}
-          >
-            Оставить заявку
-          </OpenLeadButton>
-        </Container>
-      </div>
+        </div>
+      </Container>
     </header>
   )
 }

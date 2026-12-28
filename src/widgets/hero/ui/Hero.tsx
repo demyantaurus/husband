@@ -2,6 +2,7 @@ import Image from 'next/image'
 
 import { formatReviewCount } from '@/entities/review/lib/reviewStats'
 import { OpenLeadButton } from '@/features/submit-lead'
+import { applyMinOrder } from '@/shared/config/pricing'
 import { siteConfig } from '@/shared/config/site'
 import { type MediaLike } from '@/shared/lib/media'
 import { AdaptiveImage } from '@/shared/ui/AdaptiveImage'
@@ -20,6 +21,7 @@ type HeroProps = {
   imageMobile?: MediaLike
   phone?: string | null
   phoneHref?: string | null
+  minOrderPrice?: number | null
   rating?: number | null
   reviewCount?: number | null
   nailPromo?: {
@@ -47,15 +49,17 @@ export function Hero({
   imageMobile,
   phone,
   phoneHref,
+  minOrderPrice,
   rating,
   reviewCount,
   nailPromo,
 }: HeroProps) {
   const hasCmsImage = Boolean(image)
-  const trusts =
+  const trusts = (
     trustItems
       ?.map((item) => (typeof item === 'string' ? item : item.text))
       .filter(Boolean) ?? defaultTrust
+  ).map((text) => applyMinOrder(text, minOrderPrice))
   const nailEnabled = nailPromo?.enabled !== false
 
   return (

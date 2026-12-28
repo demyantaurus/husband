@@ -1,0 +1,294 @@
+.root {
+  position: fixed;
+  z-index: 55;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: calc(var(--mobile-nav-height) + 1.75rem);
+  display: grid;
+  gap: 0.9rem;
+  max-width: 25rem;
+  margin-inline: auto;
+  padding: 0.9rem 1rem 1rem;
+  border-radius: 18px;
+  background: var(--color-ink);
+  color: #fff;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 20px 44px rgba(10, 19, 26, 0.38);
+  animation: rise 420ms var(--ease-out) both;
+}
+
+:global(html[data-scroll-locked]) .root {
+  visibility: hidden;
+}
+
+@media (min-width: 768px) {
+  .root {
+    left: auto;
+    right: 1.5rem;
+    width: 24rem;
+    margin: 0;
+  }
+}
+
+@media (min-width: 960px) {
+  .root {
+    bottom: 1.5rem;
+  }
+}
+
+/* Measuring tape: the signature element */
+.tape {
+  display: flex;
+  align-items: center;
+  margin-right: 2.9rem;
+}
+
+.tapeCase {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 3.2rem;
+  height: 3.2rem;
+  border-radius: 0.85rem 0.85rem 0.35rem 0.85rem;
+  background: #e8452c;
+  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.22);
+}
+
+.tapeCase::after {
+  content: '';
+  position: absolute;
+  inset: 0.95rem;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  background: var(--color-ink);
+}
+
+.tapeStrip {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  min-height: 2.9rem;
+  margin: 0 0 0 -0.85rem;
+  padding: 0.75rem 0.75rem 0.35rem 1.45rem;
+  background:
+    repeating-linear-gradient(90deg, var(--color-ink) 0 1.5px, transparent 1.5px 0.5rem) top left / 100% 0.25rem no-repeat,
+    repeating-linear-gradient(90deg, var(--color-ink) 0 1.5px, transparent 1.5px 2.5rem) top left / 100% 0.4rem no-repeat,
+    var(--color-accent);
+  color: var(--color-accent-ink);
+  transform-origin: left center;
+  animation: unroll 650ms 180ms var(--ease-out) both;
+}
+
+/* Metal end hook of the tape */
+.tapeStrip::after {
+  content: '';
+  position: absolute;
+  top: -0.3rem;
+  bottom: -0.3rem;
+  right: -0.35rem;
+  width: 0.35rem;
+  border-radius: 0.12rem 0.2rem 0.2rem 0.12rem;
+  background: linear-gradient(90deg, #e6ebef, #9aa6b1);
+  box-shadow: 0 0.1rem 0.2rem rgba(0, 0, 0, 0.35);
+}
+
+.tapeStrip::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 0.3rem;
+  height: 1rem;
+  transform: translateY(-50%);
+  border-radius: 0.15rem 0 0 0.15rem;
+  background: #b4bec7;
+}
+
+.tapeValue {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.tapeLabel {
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.close {
+  position: absolute;
+  top: 1.1rem;
+  right: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+
+.close::before {
+  content: '';
+  position: absolute;
+  inset: 0.4rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.close svg {
+  position: relative;
+}
+
+.close:hover::before {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.close:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -0.25rem;
+}
+
+.body {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.phone {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 0.45rem;
+  width: 4.6rem;
+  padding: 0.4rem 0.45rem 0.6rem;
+  border-radius: 1rem;
+  border: 2px solid var(--color-nav-border);
+  background: var(--color-nav);
+}
+
+.notch {
+  width: 1.4rem;
+  height: 0.25rem;
+  border-radius: 999px;
+  background: var(--color-nav-border);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1.45rem);
+  gap: 0.35rem;
+}
+
+.app {
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 0.4rem;
+  background: var(--color-nav-border);
+}
+
+.appIcon {
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 0.4rem;
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+  animation: drop 520ms 420ms var(--ease-out) both;
+}
+
+.copy {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+.text {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: #c9d4dd;
+}
+
+.install {
+  width: 100%;
+}
+
+.steps {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.8rem 1rem 0.8rem 2.1rem;
+  border-radius: var(--radius-md);
+  background: var(--color-nav);
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.steps strong {
+  color: var(--color-accent);
+  white-space: nowrap;
+}
+
+.share {
+  vertical-align: -2px;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes unroll {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(-0.5rem -0.6rem -0.6rem 0);
+  }
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-1.5rem) scale(1.4);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .tapeStrip,
+  .appIcon {
+    animation: none;
+  }
+}

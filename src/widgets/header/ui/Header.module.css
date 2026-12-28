@@ -127,134 +127,46 @@
   display: none;
 }
 
-.menuBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  border: 1px solid var(--color-line);
-  background: var(--color-bg-elevated);
-  border-radius: 999px;
-  padding: 0.4rem 0.7rem 0.4rem 0.85rem;
-  cursor: pointer;
-  color: var(--color-ink);
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 0.78rem;
+.mobileCall {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.8rem;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.menuBtnLabel {
-  line-height: 1;
+.mobileCall:focus-visible {
+  outline-color: var(--color-ink);
 }
 
-.burger {
-  position: relative;
-  width: 1rem;
-  height: 0.7rem;
-}
-
-.burger i {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--color-ink);
-  transition: transform 0.2s var(--ease-out);
-}
-
-.burger i:first-child {
-  transform: translateY(-0.18rem);
-}
-
-.burger i:last-child {
-  transform: translateY(0.18rem);
-}
-
-.burger[data-open] i:first-child {
-  transform: translateY(0) rotate(45deg);
-}
-
-.burger[data-open] i:last-child {
-  transform: translateY(0) rotate(-45deg);
-}
-
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  margin: 0;
-  padding: 0;
-  border: none;
-  cursor: pointer;
-  background: rgba(26, 28, 30, 0.55);
-  animation: menu-overlay-in 200ms var(--ease-out) both;
-}
-
-.mobilePanel {
-  position: relative;
-  z-index: 2;
-  display: none;
-  border-top: 1px solid var(--color-line);
-  background: var(--color-bg-elevated);
-  padding-block: 0.85rem 1.15rem;
-  max-height: min(70dvh, calc(100dvh - 4.35rem));
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-  box-shadow: 0 16px 32px rgba(23, 34, 42, 0.12);
-}
-
-.mobilePanel[data-open] {
-  display: block;
-}
-
-@keyframes menu-overlay-in {
-  from {
-    opacity: 0;
+@media (max-width: 359px) {
+  .inner {
+    gap: 0.5rem;
   }
-  to {
-    opacity: 1;
+
+  .brand {
+    gap: 0.45rem;
+    font-size: 1.15rem;
   }
-}
 
-.mobileInner {
-  display: grid;
-  gap: 0.85rem;
-}
-
-.mobileNav {
-  display: grid;
-  gap: 0.2rem;
-}
-
-.mobileLink {
-  display: block;
-  padding: 0.75rem 0.35rem;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.15rem;
-  color: var(--color-ink);
-  text-decoration: none;
-  border-bottom: 1px solid var(--color-line);
-}
-
-.mobilePhone {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.15rem;
-  color: var(--color-ink);
-  text-decoration: none;
-}
-
-.mobileCta {
-  width: 100%;
-  justify-content: center;
+  .logo {
+    width: 2.1rem;
+    height: 2.1rem;
+  }
 }
 
 @media (min-width: 768px) {
   .cta {
     display: inline-flex;
+  }
+
+  .mobileCall {
+    background: var(--color-ink);
+    color: var(--color-accent);
   }
 
   .rating {
@@ -271,21 +183,14 @@
     display: inline;
   }
 
-  .menuBtn,
-  .mobilePanel,
-  .overlay {
-    display: none !important;
+  .mobileCall {
+    display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .root,
-  .link,
-  .burger i {
+  .link {
     transition: none;
-  }
-
-  .overlay {
-    animation: none;
   }
 }

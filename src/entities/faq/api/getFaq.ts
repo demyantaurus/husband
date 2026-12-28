@@ -1,3 +1,4 @@
+import { withMinOrder } from '@/shared/api/minOrder'
 import { getPayloadClient } from '@/shared/api/payload'
 
 export async function getFaq() {
@@ -9,7 +10,7 @@ export async function getFaq() {
       sort: 'order',
       limit: 50,
     })
-    return result.docs
+    return await withMinOrder(result.docs)
   } catch {
     return []
   }

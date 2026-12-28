@@ -59,14 +59,15 @@ export async function HomePage() {
 
   return (
     <>
-      <JsonLd data={buildOrganizationSchema()} />
-      <JsonLd data={buildWebSiteSchema()} />
+      <JsonLd data={buildOrganizationSchema(settings.minOrderPrice)} />
+      <JsonLd data={buildWebSiteSchema(settings.minOrderPrice)} />
       <JsonLd
         data={buildLocalBusinessSchema({
           phone: settings.phoneHref || settings.phone,
           email: settings.email,
           address: settings.address,
           areaServed: settings.serviceArea,
+          minOrderPrice: settings.minOrderPrice,
           ratingValue: avgRating,
           reviewCount,
         })}
@@ -85,6 +86,7 @@ export async function HomePage() {
         imageMobile={heroImageMobile}
         phone={settings.phone}
         phoneHref={settings.phoneHref}
+        minOrderPrice={settings.minOrderPrice}
         rating={avgRating}
         reviewCount={reviewCount}
         nailPromo={
@@ -102,6 +104,7 @@ export async function HomePage() {
         reviewCount={reviewCount}
         workHours={settings.workHours}
         serviceArea={settings.serviceArea}
+        minOrderPrice={settings.minOrderPrice}
       />
       <ServicesGrid
         services={services.slice(0, 6).map(mapServiceCard)}

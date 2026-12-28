@@ -93,7 +93,7 @@
 .brandRow {
   display: inline-flex;
   align-items: center;
-  gap: 1.1rem;
+  gap: 3.1rem 1.1rem; /* row-gap keeps the floating hint clear of the brand when wrapped */
   margin: 0 0 1.15rem;
   padding-top: 2.35rem; /* room for floating «Выбей скидку» */
   max-width: 100%;

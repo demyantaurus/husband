@@ -1,3 +1,4 @@
+import { withMinOrder } from '@/shared/api/minOrder'
 import { getPayloadClient } from '@/shared/api/payload'
 
 export async function getServices() {
@@ -10,7 +11,7 @@ export async function getServices() {
       depth: 2,
       limit: 100,
     })
-    return result.docs
+    return await withMinOrder(result.docs)
   } catch {
     return []
   }
@@ -27,7 +28,7 @@ export async function getServiceBySlug(slug: string) {
       depth: 2,
       limit: 1,
     })
-    return result.docs[0] ?? null
+    return await withMinOrder(result.docs[0] ?? null)
   } catch {
     return null
   }
@@ -41,7 +42,7 @@ export async function getServiceCategories() {
       sort: 'order',
       limit: 50,
     })
-    return result.docs
+    return await withMinOrder(result.docs)
   } catch {
     return []
   }

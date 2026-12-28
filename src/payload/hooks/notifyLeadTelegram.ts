@@ -2,6 +2,7 @@ import type { CollectionAfterChangeHook } from 'payload'
 
 import { findActiveBlacklistEntry } from '@/entities/blacklist/api/findBlacklistEntry'
 import { getCustomerStatus } from '@/entities/customer/api/upsertCustomer'
+import { contactMethodLabel } from '@/entities/lead/model/contactMethod'
 import { phoneMatchKey, phonesMatch } from '@/shared/lib/phone-match'
 import {
   notifyLeadTelegram,
@@ -119,6 +120,8 @@ export const notifyLeadTelegramHook: CollectionAfterChangeHook = async ({
       orderNumber: doc.orderNumber || null,
       name: doc.name,
       phone: doc.phone,
+      contactMethodLabel: contactMethodLabel(doc.contactMethod),
+      email: doc.email || null,
       address: doc.address,
       message: doc.message,
       sourcePage: doc.sourcePage,
@@ -127,6 +130,7 @@ export const notifyLeadTelegramHook: CollectionAfterChangeHook = async ({
       promoCode: doc.promoCode || null,
       discountPercent: doc.discountPercent ?? null,
       discountSource: doc.discountSource ?? null,
+      fromPwa: doc.orderSource === 'pwa',
       quotedPrice: doc.quotedPrice ?? null,
       discountAmount: doc.discountAmount ?? null,
       finalAmount: doc.finalAmount ?? null,

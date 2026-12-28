@@ -1,5 +1,5 @@
 import { formatReviewCount } from '@/entities/review/lib/reviewStats'
-import { minVisitNoteShort } from '@/shared/config/pricing'
+import { buildPricingNotes } from '@/shared/config/pricing'
 import { Container } from '@/shared/ui/Container'
 
 import styles from './TrustStrip.module.css'
@@ -9,6 +9,7 @@ type TrustStripProps = {
   reviewCount?: number | null
   workHours?: string | null
   serviceArea?: string | null
+  minOrderPrice?: number | null
 }
 
 function Mark() {
@@ -32,7 +33,7 @@ function Mark() {
 function shortServiceArea(value?: string | null): string {
   if (!value) return 'Минск и Минский район'
   const firstSentence = value.split(/(?<=\.)\s+/)[0]?.trim() || value.trim()
-  if (/50\s*руб|минимальн/i.test(firstSentence)) {
+  if (/\d+\s*руб|минимальн/i.test(firstSentence)) {
     return 'Минск и Минский район'
   }
   return firstSentence
@@ -41,7 +42,7 @@ function shortServiceArea(value?: string | null): string {
     .trim()
 }
 
-export function TrustStrip({ rating, reviewCount, workHours, serviceArea }: TrustStripProps) {
+export function TrustStrip({ rating, reviewCount, workHours, serviceArea, minOrderPrice }: TrustStripProps) {
   const items = [
     rating && reviewCount
       ? {
@@ -49,7 +50,7 @@ export function TrustStrip({ rating, reviewCount, workHours, serviceArea }: Trus
           value: `${rating.toFixed(1)} · ${formatReviewCount(reviewCount)}`,
         }
       : { label: 'Оценка', value: 'По отзывам' },
-    { label: 'Мин. выезд', value: minVisitNoteShort },
+    { label: 'Мин. выезд', value: buildPricingNotes(minOrderPrice).minVisitNoteShort },
     { label: 'Режим', value: workHours || 'Пн–Вс 8:00–22:00' },
     { label: 'Зона', value: shortServiceArea(serviceArea) },
   ]

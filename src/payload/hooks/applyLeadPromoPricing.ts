@@ -15,6 +15,7 @@ import {
   resolveLoyaltyDiscountPercent,
   type LoyaltyTier,
 } from '@/entities/promo/lib/loyaltyDiscount'
+import { PWA_DISCOUNT_PERCENT } from '@/shared/lib/pwa'
 
 type PromoDoc = {
   id: number
@@ -148,20 +149,24 @@ function applyEffectiveDiscount(
   data: Record<string, unknown>,
   promoPercent: number,
   loyaltyPercent: number,
+  pwaPercent: number,
 ) {
   const promoPct = Math.max(0, Number(promoPercent) || 0)
   const loyaltyPct = Math.max(0, Number(loyaltyPercent) || 0)
-  const effective = Math.max(promoPct, loyaltyPct)
+  const pwaPct = Math.max(0, Number(pwaPercent) || 0)
+  const effective = Math.max(promoPct, loyaltyPct, pwaPct)
 
   data.loyaltyDiscountPercent = loyaltyPct
   data.discountPercent = effective
 
   if (effective <= 0) {
     data.discountSource = 'none'
-  } else if (promoPct >= loyaltyPct && promoPct > 0) {
+  } else if (promoPct === effective) {
     data.discountSource = 'promo'
-  } else {
+  } else if (loyaltyPct === effective) {
     data.discountSource = 'loyalty'
+  } else {
+    data.discountSource = 'pwa'
   }
 }
 
@@ -272,7 +277,9 @@ export const applyLeadPromoPricing: CollectionBeforeChangeHook = async ({
   }
 
   const loyaltyPercent = await resolveLoyaltyPercentForLead(payload, customerId, leadId)
-  applyEffectiveDiscount(data, promoPercent, loyaltyPercent)
+  const orderSource = data.orderSource ?? originalDoc?.orderSource
+  const pwaPercent = orderSource === 'pwa' ? PWA_DISCOUNT_PERCENT : 0
+  applyEffectiveDiscount(data, promoPercent, loyaltyPercent, pwaPercent)
 
   const discountPercent = Number(data.discountPercent) || 0
 

@@ -1,6 +1,6 @@
 import { defaultHome, getHomeContent, getSiteSettings } from '@/entities/settings/api/getSettings'
 import { mapHomeHowSteps, pickHomeText } from '@/entities/settings/lib/mapHomeContent'
-import { pricingTermsNote } from '@/shared/config/pricing'
+import { buildPricingNotes } from '@/shared/config/pricing'
 import { Container } from '@/shared/ui/Container'
 import { HowItWorks } from '@/widgets/how-it-works'
 import { LeadSection } from '@/widgets/lead-section'
@@ -30,7 +30,7 @@ export async function AboutPage() {
               <h2>Зона выезда</h2>
               <p>{settings.serviceArea || 'Уточняйте при заявке.'}</p>
               <h2>Минимальная стоимость</h2>
-              <p>{pricingTermsNote}</p>
+              <p>{buildPricingNotes(settings.minOrderPrice).pricingTermsNote}</p>
               <h2>Режим работы</h2>
               <p>{settings.workHours || 'Пн–Вс 8:00–22:00'}</p>
             </div>

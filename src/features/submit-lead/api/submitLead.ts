@@ -22,6 +22,8 @@ export async function submitLead(formData: FormData): Promise<SubmitLeadResult> 
   const parsed = leadSchema.safeParse({
     name: formData.get('name'),
     phone: formData.get('phone'),
+    contactMethod: formData.get('contactMethod') || 'phone',
+    email: formData.get('email') || '',
     message: formData.get('message'),
     address: formData.get('address'),
     serviceId: formData.get('serviceId') || '',
@@ -136,9 +138,11 @@ export async function submitLead(formData: FormData): Promise<SubmitLeadResult> 
       data: {
         name: sanitizePlainText(data.name, 80),
         phone: sanitizePlainText(data.phone, 30),
+        contactMethod: data.contactMethod,
+        ...(data.email ? { email: data.email.toLowerCase() } : {}),
         message: data.message ? sanitizePlainText(data.message, 1000) : undefined,
         address: data.address ? sanitizePlainText(data.address, 200) : undefined,
-        orderSource: 'website',
+        orderSource: formData.get('pwa') === '1' ? 'pwa' : 'website',
         sourcePage: data.sourcePage
           ? sanitizePlainText(data.sourcePage, 200)
           : undefined,

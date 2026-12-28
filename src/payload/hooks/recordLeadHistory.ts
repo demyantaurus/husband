@@ -1,10 +1,14 @@
 import type { CollectionAfterChangeHook, PayloadRequest } from 'payload'
 
+import { contactMethodLabel } from '@/entities/lead/model/contactMethod'
+
 const TRACKED_FIELDS: Array<{ key: string; label: string }> = [
   { key: 'status', label: 'Статус' },
   { key: 'assignee', label: 'Исполнитель' },
   { key: 'name', label: 'Имя' },
   { key: 'phone', label: 'Телефон' },
+  { key: 'contactMethod', label: 'Способ связи' },
+  { key: 'email', label: 'Почта' },
   { key: 'address', label: 'Адрес' },
   { key: 'message', label: 'Комментарий' },
   { key: 'service', label: 'Услуга' },
@@ -36,6 +40,7 @@ function relationId(value: unknown): number | null {
 function formatValue(key: string, value: unknown): string {
   if (value == null || value === '') return '—'
   if (key === 'status') return STATUS_LABELS[String(value)] || String(value)
+  if (key === 'contactMethod') return contactMethodLabel(String(value)) || String(value)
   if (typeof value === 'object' && value !== null && 'id' in value) {
     const obj = value as { id: unknown; name?: string | null; email?: string | null; title?: string | null }
     return obj.name || obj.title || obj.email || `#${obj.id}`

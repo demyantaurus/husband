@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation'
 
 import { getPostBySlug } from '@/entities/post/api/getPosts'
 import { OpenLeadButton } from '@/features/submit-lead'
+import { getMinOrder } from '@/shared/api/minOrder'
+import { formatMinOrder } from '@/shared/config/pricing'
 import { siteConfig } from '@/shared/config/site'
 import { blogFallbackImageSrc } from '@/shared/lib/blog-fallback-image'
 import { formatDate } from '@/shared/lib/format'
@@ -21,7 +23,7 @@ type BlogPostPageProps = {
 }
 
 export async function BlogPostPage({ slug }: BlogPostPageProps) {
-  const post = await getPostBySlug(slug)
+  const [post, minOrder] = await Promise.all([getPostBySlug(slug), getMinOrder()])
   if (!post) notFound()
 
   const cover = asMedia(post.cover)
@@ -82,7 +84,7 @@ export async function BlogPostPage({ slug }: BlogPostPageProps) {
             <div className={styles.actions}>
               <OpenLeadButton sourcePage={`/blog/${post.slug}`}>Оставить заявку</OpenLeadButton>
               <span className={styles.hint}>
-                Минск от 50 руб. · район и магазин — по договорённости
+                Минск от {formatMinOrder(minOrder)} руб. · район и магазин — по договорённости
               </span>
             </div>
           </div>

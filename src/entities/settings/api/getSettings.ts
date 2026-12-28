@@ -1,4 +1,8 @@
+import { cache } from "react";
+
+import { withMinOrder } from "@/shared/api/minOrder";
 import { getPayloadClient } from "@/shared/api/payload";
+import { applyMinOrder, MIN_VISIT_MINSK_BYN, resolveMinOrder } from "@/shared/config/pricing";
 import { siteConfig } from "@/shared/config/site";
 
 const defaultSiteSettings = {
@@ -11,6 +15,7 @@ const defaultSiteSettings = {
   workHours: "Пн–Вс 8:00–22:00",
   serviceArea:
     "Минск и Минский р-н. Минимальная стоимость выезда по г. Минску — 50 руб., по Минскому району уточняйте индивидуально. Также при необходимости оговаривается поездка в магазин за материалами.",
+  minOrderPrice: MIN_VISIT_MINSK_BYN,
   legalName: null as string | null,
   inn: null as string | null,
   nailPromo: {
@@ -106,29 +111,37 @@ export const defaultHome = {
   },
 };
 
-export async function getSiteSettings() {
+export const getSiteSettings = cache(async () => {
   try {
     const payload = await getPayloadClient();
-    return await payload.findGlobal({ slug: "site-settings" });
+    const settings = await payload.findGlobal({ slug: "site-settings" });
+    const minOrderPrice = resolveMinOrder(settings.minOrderPrice);
+    return {
+      ...settings,
+      minOrderPrice,
+      serviceArea: settings.serviceArea
+        ? applyMinOrder(settings.serviceArea, minOrderPrice)
+        : settings.serviceArea,
+    };
   } catch {
     return defaultSiteSettings;
   }
-}
+});
 
 export async function getSeoDefaults() {
   try {
     const payload = await getPayloadClient();
-    return await payload.findGlobal({ slug: "seo-defaults" });
+    return await withMinOrder(await payload.findGlobal({ slug: "seo-defaults" }));
   } catch {
-    return defaultSeo;
+    return withMinOrder(defaultSeo);
   }
 }
 
 export async function getHomeContent() {
   try {
     const payload = await getPayloadClient();
-    return await payload.findGlobal({ slug: "home-content", depth: 2 });
+    return await withMinOrder(await payload.findGlobal({ slug: "home-content", depth: 2 }));
   } catch {
-    return defaultHome;
+    return withMinOrder(defaultHome);
   }
 }

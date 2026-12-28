@@ -34,6 +34,7 @@ export async function ReviewsPage() {
           email: settings.email,
           address: settings.address,
           areaServed: settings.serviceArea,
+          minOrderPrice: settings.minOrderPrice,
           ratingValue: reviewStats.average,
           reviewCount: reviewStats.count || null,
         })}

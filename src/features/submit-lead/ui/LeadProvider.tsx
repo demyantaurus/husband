@@ -10,6 +10,8 @@ import {
   type ReactNode,
 } from 'react'
 
+import { MIN_VISIT_MINSK_BYN } from '@/shared/config/pricing'
+
 const LeadModal = dynamic(
   () => import('./LeadModal').then((mod) => ({ default: mod.LeadModal })),
   { ssr: false },
@@ -21,11 +23,18 @@ type LeadContextValue = {
     serviceTitle?: string
     sourcePage?: string
   }) => void
+  minOrderPrice: number
 }
 
 const LeadContext = createContext<LeadContextValue | null>(null)
 
-export function LeadProvider({ children }: { children: ReactNode }) {
+export function LeadProvider({
+  children,
+  minOrderPrice = MIN_VISIT_MINSK_BYN,
+}: {
+  children: ReactNode
+  minOrderPrice?: number
+}) {
   const [open, setOpen] = useState(false)
   const [mounted, setMounted] = useState(false)
   const [serviceId, setServiceId] = useState<string | undefined>()
@@ -46,7 +55,7 @@ export function LeadProvider({ children }: { children: ReactNode }) {
     [],
   )
 
-  const value = useMemo(() => ({ openLead }), [openLead])
+  const value = useMemo(() => ({ openLead, minOrderPrice }), [openLead, minOrderPrice])
 
   return (
     <LeadContext.Provider value={value}>

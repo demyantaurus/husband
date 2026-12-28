@@ -12,6 +12,8 @@ export type LeadTelegramPayload = {
   orderNumber?: string | null;
   name: string;
   phone: string;
+  contactMethodLabel?: string | null;
+  email?: string | null;
   address?: string | null;
   message?: string | null;
   sourcePage?: string | null;
@@ -19,7 +21,8 @@ export type LeadTelegramPayload = {
   photoCount?: number;
   promoCode?: string | null;
   discountPercent?: number | null;
-  discountSource?: "none" | "promo" | "loyalty" | null;
+  discountSource?: "none" | "promo" | "loyalty" | "pwa" | null;
+  fromPwa?: boolean;
   quotedPrice?: number | null;
   discountAmount?: number | null;
   finalAmount?: number | null;
@@ -67,6 +70,7 @@ const SOURCE_LABELS: Record<string, string> = {
   header: "Шапка сайта",
   "top-bar": "Верхняя полоса",
   "sticky-cta": "Плавающая кнопка",
+  "mobile-nav": "Нижнее меню",
   telegram: "Telegram-бот",
 };
 
@@ -112,9 +116,16 @@ export function formatLeadTelegramMessage(lead: LeadTelegramPayload): string {
     lines.push("");
   }
 
-  lines.push("🛠 Новая заявка – Мастер на час", "");
+  lines.push(
+    lead.fromPwa
+      ? "📱 Новая заявка из приложения – Мастер на час"
+      : "🛠 Новая заявка – Мастер на час",
+    "",
+  );
   lines.push(`Номер заказа: ${formatOrderRef(lead)}`);
   lines.push(`Имя: ${lead.name}`, `Телефон: ${lead.phone}`);
+  if (lead.contactMethodLabel) lines.push(`Способ связи: ${lead.contactMethodLabel}`);
+  if (lead.email) lines.push(`Почта: ${lead.email}`);
 
   const statusLabel =
     lead.customerStatus === "blacklisted"
@@ -135,6 +146,9 @@ export function formatLeadTelegramMessage(lead: LeadTelegramPayload): string {
         : "";
     lines.push(`Промокод: ${lead.promoCode}${pct}`);
   }
+  if (lead.discountSource === "pwa" && lead.discountPercent) {
+    lines.push(`Скидка за заказ из приложения: −${lead.discountPercent}%`);
+  }
   if (lead.quotedPrice != null && Number.isFinite(Number(lead.quotedPrice))) {
     lines.push(`Цена до скидки: ${lead.quotedPrice} руб.`);
     if (lead.discountAmount != null && Number(lead.discountAmount) > 0) {
@@ -143,7 +157,9 @@ export function formatLeadTelegramMessage(lead: LeadTelegramPayload): string {
           ? " (накопительная)"
           : lead.discountSource === "promo"
             ? " (промокод)"
-            : "";
+            : lead.discountSource === "pwa"
+              ? " (приложение)"
+              : "";
       lines.push(`Скидка: ${lead.discountAmount} руб.${source}`);
     }
     if (lead.finalAmount != null && Number.isFinite(Number(lead.finalAmount))) {

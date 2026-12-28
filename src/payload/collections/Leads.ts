@@ -1,5 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
+import { CONTACT_METHODS } from '@/entities/lead/model/contactMethod'
 import { ORDER_SOURCES } from '@/entities/lead/model/orderSource'
 
 import { authenticated } from '../access'
@@ -28,6 +29,7 @@ export const Leads: CollectionConfig = {
       'orderNumber',
       'name',
       'phone',
+      'contactMethod',
       'assignee',
       'orderSource',
       'status',
@@ -87,6 +89,32 @@ export const Leads: CollectionConfig = {
       type: 'text',
       required: true,
       label: 'Телефон',
+    },
+    {
+      type: 'row',
+      fields: [
+        {
+          name: 'contactMethod',
+          type: 'select',
+          label: 'Способ связи',
+          defaultValue: 'phone',
+          options: [...CONTACT_METHODS],
+          admin: {
+            width: '50%',
+            description: 'Как клиент предпочитает связаться',
+          },
+        },
+        {
+          name: 'email',
+          type: 'email',
+          label: 'Почта клиента',
+          admin: {
+            width: '50%',
+            condition: (_, siblingData) =>
+              siblingData?.contactMethod === 'email' || Boolean(siblingData?.email),
+          },
+        },
+      ],
     },
     {
       name: 'customer',
@@ -211,7 +239,7 @@ export const Leads: CollectionConfig = {
               min: 0,
               max: 100,
               admin: {
-                description: 'Большая из промокода и накопительной',
+                description: 'Большая из промокода, накопительной и скидки за приложение',
                 width: '33%',
                 step: 1,
                 readOnly: true,
@@ -258,6 +286,7 @@ export const Leads: CollectionConfig = {
                 { label: 'Нет', value: 'none' },
                 { label: 'Промокод', value: 'promo' },
                 { label: 'Накопительная', value: 'loyalty' },
+                { label: 'Приложение (PWA)', value: 'pwa' },
               ],
               admin: {
                 width: '33%',

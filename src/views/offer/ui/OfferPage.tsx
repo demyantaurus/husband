@@ -1,4 +1,5 @@
 import { getSiteSettings } from '@/entities/settings/api/getSettings'
+import { formatMinOrderLegal } from '@/shared/config/pricing'
 import { siteConfig } from '@/shared/config/site'
 import { formatDate } from '@/shared/lib/format'
 import { Container } from '@/shared/ui/Container'
@@ -126,7 +127,7 @@ export async function OfferPage() {
           промокоде, и не суммируются, если не сказано иное.
         </p>
         <p>
-          4.5. Минимальная стоимость выезда по г. Минску составляет 50 (пятьдесят) белорусских рублей.
+          4.5. Минимальная стоимость выезда по г. Минску составляет {formatMinOrderLegal(settings.minOrderPrice)}.
           По Минскому району стоимость выезда уточняется индивидуально. При необходимости отдельно
           оговаривается поездка в магазин за материалами (время и стоимость). Иные условия
           минимального заказа могут дополнительно применяться согласно информации на Сайте или устной

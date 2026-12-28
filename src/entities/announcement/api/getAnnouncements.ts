@@ -1,3 +1,4 @@
+import { withMinOrder } from '@/shared/api/minOrder'
 import { getPayloadClient } from '@/shared/api/payload'
 
 export type AnnouncementItem = {
@@ -34,7 +35,7 @@ export async function getActiveAnnouncement(): Promise<AnnouncementItem | null> 
 
     return {
       id: doc.id,
-      message: doc.message,
+      message: await withMinOrder(doc.message),
       badge: doc.badge ?? null,
       tone: doc.tone === 'info' ? 'info' : 'promo',
       linkHref: doc.linkHref ?? null,

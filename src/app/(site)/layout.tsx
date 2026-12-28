@@ -2,12 +2,15 @@ import type { ReactNode } from 'react'
 import { getActiveAnnouncement } from '@/entities/announcement/api/getAnnouncements'
 import { getReviewStats } from '@/entities/review/api/getReviews'
 import { defaultHome, getHomeContent, getSiteSettings } from '@/entities/settings/api/getSettings'
+import { PwaInstallPrompt } from '@/features/install-pwa'
 import { LeadProvider } from '@/features/submit-lead'
+import { applyMinOrder } from '@/shared/config/pricing'
+import { PWA_EARLY_SCRIPT } from '@/shared/lib/pwa'
 import { ScrollToTop } from '@/shared/ui/ScrollToTop'
 import { AnnouncementBar } from '@/widgets/announcement-bar'
 import { Footer } from '@/widgets/footer'
 import { Header } from '@/widgets/header'
-import { StickyCta } from '@/widgets/sticky-cta'
+import { MobileNav } from '@/widgets/mobile-nav'
 import { TopBar } from '@/widgets/top-bar'
 
 import '@/shared/styles/globals.css'
@@ -25,12 +28,13 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
 
   return (
     <div className={styles.shell}>
-      <LeadProvider>
+      <script dangerouslySetInnerHTML={{ __html: PWA_EARLY_SCRIPT }} />
+      <LeadProvider minOrderPrice={settings.minOrderPrice}>
         <ScrollToTop />
         {announcement ? <AnnouncementBar announcement={announcement} /> : null}
         <TopBar
           badge={home.topBar?.badge || defaultHome.topBar.badge}
-          promo={home.topBar?.promo || defaultHome.topBar.promo}
+          promo={applyMinOrder(home.topBar?.promo || defaultHome.topBar.promo, settings.minOrderPrice)}
         />
         <Header
           phone={settings.phone}
@@ -45,8 +49,10 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
           email={settings.email}
           workHours={settings.workHours}
           legalName={settings.legalName}
+          minOrderPrice={settings.minOrderPrice}
         />
-        <StickyCta phone={settings.phone} phoneHref={settings.phoneHref} />
+        <MobileNav phone={settings.phone} phoneHref={settings.phoneHref} />
+        <PwaInstallPrompt />
       </LeadProvider>
     </div>
   )

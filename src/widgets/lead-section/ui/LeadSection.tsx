@@ -1,4 +1,5 @@
 import { LeadFormLazy } from "@/features/submit-lead/ui/LeadFormLazy";
+import { withMinOrder } from "@/shared/api/minOrder";
 import { Section } from "@/shared/ui/Section";
 
 import styles from "./LeadSection.module.css";
@@ -24,7 +25,7 @@ const defaultBenefits: Benefit[] = [
   { label: "После", value: "Проверка и гарантия на результат" },
 ];
 
-export function LeadSection({
+export async function LeadSection({
   title = "Вызвать мастера",
   lead = "",
   asideTitle = "Как работаем",
@@ -33,7 +34,7 @@ export function LeadSection({
   serviceId,
   serviceTitle,
 }: LeadSectionProps) {
-  const items = benefits?.length ? benefits : defaultBenefits;
+  const items = await withMinOrder(benefits?.length ? benefits : defaultBenefits);
 
   return (
     <Section id="lead" title={title} lead={lead}>

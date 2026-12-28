@@ -3,7 +3,7 @@ import Link from 'next/link'
 
 import { OpenLeadButton } from '@/features/submit-lead'
 import { footerNav, mainNav } from '@/shared/config/navigation'
-import { minVisitNoteShort } from '@/shared/config/pricing'
+import { applyMinOrder, buildPricingNotes } from '@/shared/config/pricing'
 import { siteConfig } from '@/shared/config/site'
 import { Container } from '@/shared/ui/Container'
 
@@ -15,9 +15,11 @@ type FooterProps = {
   email?: string | null
   workHours?: string | null
   legalName?: string | null
+  minOrderPrice?: number | null
 }
 
-export function Footer({ phone, phoneHref, email, workHours, legalName }: FooterProps) {
+export function Footer({ phone, phoneHref, email, workHours, legalName, minOrderPrice }: FooterProps) {
+  const { amount, minVisitNoteShort } = buildPricingNotes(minOrderPrice)
   const year = new Date().getFullYear()
   const legalLinks = footerNav.filter((item) => !mainNav.some((nav) => nav.href === item.href))
 
@@ -37,7 +39,7 @@ export function Footer({ phone, phoneHref, email, workHours, legalName }: Footer
             />
             <span>{siteConfig.name}</span>
           </Link>
-          <p className={styles.tagline}>{siteConfig.description}</p>
+          <p className={styles.tagline}>{applyMinOrder(siteConfig.description, minOrderPrice)}</p>
           <div className={styles.ctaRow}>
             <OpenLeadButton sourcePage="footer" className={styles.cta}>
               Оставить заявку
@@ -93,7 +95,7 @@ export function Footer({ phone, phoneHref, email, workHours, legalName }: Footer
             © {year} {legalName || siteConfig.name}
           </p>
           <p className={styles.meta}>
-            Выезд от 50 руб. по Минску · район и магазин — по договорённости · гарантия
+            Выезд от {amount} руб. по Минску · район и магазин — по договорённости · гарантия
           </p>
         </div>
       </Container>

@@ -194,6 +194,7 @@ export interface User {
 export interface Media {
   id: number;
   alt: string;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -353,7 +354,7 @@ export interface Review {
   createdAt: string;
 }
 /**
- * Карточки заказчиков: обычный / VIP / чёрный список, история заявок и отзывов.
+ * Карточки заказчиков: обычный / VIP / чёрный список, история заявок и отзывов. Накопительная скидка — по числу закрытых заказов (настройки сайта).
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "customers".
@@ -420,6 +421,11 @@ export interface Lead {
   name: string;
   phone: string;
   /**
+   * Как клиент предпочитает связаться
+   */
+  contactMethod?: ('phone' | 'email' | 'viber' | 'telegram') | null;
+  email?: string | null;
+  /**
    * Карточка заказчика создаётся автоматически по телефону
    */
   customer?: (number | null) | Customer;
@@ -434,7 +440,7 @@ export interface Lead {
   /**
    * Откуда пришёл клиент
    */
-  orderSource: 'website' | 'kufar' | 'onliner' | 'referral' | 'telegram';
+  orderSource: 'website' | 'pwa' | 'kufar' | 'onliner' | 'referral' | 'telegram';
   /**
    * URL страницы, с которой отправили заявку (только для источника «Сайт»)
    */
@@ -452,7 +458,7 @@ export interface Lead {
    */
   quotedPrice?: number | null;
   /**
-   * Большая из промокода и накопительной
+   * Большая из промокода, накопительной и скидки за приложение
    */
   discountPercent?: number | null;
   /**
@@ -463,7 +469,7 @@ export interface Lead {
    * По числу закрытых заказов заказчика
    */
   loyaltyDiscountPercent?: number | null;
-  discountSource?: ('none' | 'promo' | 'loyalty') | null;
+  discountSource?: ('none' | 'promo' | 'loyalty' | 'pwa') | null;
   /**
    * Цена до скидки − сумма скидки
    */
@@ -500,7 +506,7 @@ export interface Lead {
   createdAt: string;
 }
 /**
- * Промокоды из игры «забей гвоздь» на главной. Размер скидки задаётся в «Настройки сайта».
+ * Один промокод — одна заявка. При создании заявки код привязывается к номеру заказа; статус «Использован» — когда заявку закрыли.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "promo-codes".
@@ -512,6 +518,9 @@ export interface PromoCode {
    */
   code: string;
   discountPercent: number;
+  /**
+   * «Использован» ставится автоматически при статусе заявки «Завершена»
+   */
   status: 'unused' | 'used';
   usedAt?: string | null;
   /**
@@ -775,6 +784,7 @@ export interface UsersSelect<T extends boolean = true> {
  */
 export interface MediaSelect<T extends boolean = true> {
   alt?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -959,6 +969,8 @@ export interface LeadsSelect<T extends boolean = true> {
   orderNumber?: T;
   name?: T;
   phone?: T;
+  contactMethod?: T;
+  email?: T;
   customer?: T;
   assignee?: T;
   service?: T;
@@ -1096,6 +1108,10 @@ export interface SiteSetting {
   address?: string | null;
   workHours?: string | null;
   serviceArea?: string | null;
+  /**
+   * Минимальная стоимость выезда по Минску. Подставляется на сайте автоматически, в том числе в текстах вида «Минск от 50 руб.». В своих текстах можно писать {мин} руб.
+   */
+  minOrderPrice?: number | null;
   legalName?: string | null;
   inn?: string | null;
   /**
@@ -1115,7 +1131,7 @@ export interface SiteSetting {
   /**
    * Скидка постоянным клиентам по числу закрытых (статус «Завершена») заказов. На заявке берётся большая из промокода и накопительной.
    */
-  loyaltyDiscount: {
+  loyaltyDiscount?: {
     enabled?: boolean | null;
     /**
      * Например: от 3 закрытых → 5%, от 5 → 7%, от 10 → 10%. Учитывается наибольший подходящий порог.
@@ -1252,6 +1268,7 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   address?: T;
   workHours?: T;
   serviceArea?: T;
+  minOrderPrice?: T;
   legalName?: T;
   inn?: T;
   nailPromo?:

@@ -7,12 +7,4 @@
 
 .main {
   flex: 1;
-  /* Clearance for mobile StickyCta */
-  padding-bottom: 5rem;
-}
-
-@media (min-width: 768px) {
-  .main {
-    padding-bottom: 0;
-  }
 }
