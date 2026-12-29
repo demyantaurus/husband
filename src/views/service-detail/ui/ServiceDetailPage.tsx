@@ -13,6 +13,7 @@ import { Container } from '@/shared/ui/Container'
 import { JsonLd } from '@/shared/ui/JsonLd'
 import { MinVisitNote } from '@/shared/ui/MinVisitNote'
 import { RichText } from '@/shared/ui/RichText'
+import { ShareButtons } from '@/shared/ui/ShareButtons'
 import { LeadSection } from '@/widgets/lead-section'
 
 import { galleryItems } from '../lib/galleryItems'
@@ -113,6 +114,13 @@ export async function ServiceDetailPage({ slug }: ServiceDetailPageProps) {
                 <RichText data={service.description} />
               </div>
             ) : null}
+
+            <ShareButtons
+              path={path}
+              title={service.title}
+              text={service.shortDescription}
+              className={styles.share}
+            />
           </div>
         </Container>
       </article>

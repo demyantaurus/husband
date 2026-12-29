@@ -7,6 +7,7 @@ import { footerNav, mainNav } from '@/shared/config/navigation'
 import { applyMinOrder, buildPricingNotes } from '@/shared/config/pricing'
 import { siteConfig } from '@/shared/config/site'
 import { Container } from '@/shared/ui/Container'
+import { ShareButtons } from '@/shared/ui/ShareButtons'
 
 import styles from './Footer.module.css'
 
@@ -56,6 +57,12 @@ export function Footer({ phone, phoneHref, email, workHours, legalName, minOrder
             ) : null}
           </div>
           <PushToggle />
+          <ShareButtons
+            title={siteConfig.name}
+            text={applyMinOrder(siteConfig.description, minOrderPrice)}
+            tone="dark"
+            className={styles.share}
+          />
         </div>
 
         <nav className={styles.navCol} aria-label="Разделы сайта">

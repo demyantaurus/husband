@@ -6,6 +6,7 @@ import {
 } from '@/shared/lib/seo-schema'
 import { Container } from '@/shared/ui/Container'
 import { JsonLd } from '@/shared/ui/JsonLd'
+import { ShareButtons } from '@/shared/ui/ShareButtons'
 import { LeadSection } from '@/widgets/lead-section'
 import { ReviewsList } from '@/widgets/reviews-list'
 
@@ -45,6 +46,12 @@ export async function ReviewsPage() {
         <Container>
           <h1>Отзывы</h1>
           <p>Что говорят клиенты после выезда мастера.</p>
+          <ShareButtons
+            path="/reviews"
+            title="Отзывы о мастере на час"
+            text="Что говорят клиенты после выезда мастера."
+            className={styles.share}
+          />
         </Container>
       </div>
       <ReviewsList

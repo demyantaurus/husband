@@ -61,6 +61,10 @@
   line-height: 1.55;
 }
 
+.share {
+  margin-top: 0.35rem;
+}
+
 .ctaRow {
   display: flex;
   flex-wrap: wrap;

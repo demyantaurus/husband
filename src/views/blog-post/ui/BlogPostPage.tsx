@@ -14,6 +14,7 @@ import { AdaptiveImage } from '@/shared/ui/AdaptiveImage'
 import { BackLink } from '@/shared/ui/BackLink'
 import { Container } from '@/shared/ui/Container'
 import { JsonLd } from '@/shared/ui/JsonLd'
+import { ShareButtons } from '@/shared/ui/ShareButtons'
 import { LeadSection } from '@/widgets/lead-section'
 
 import styles from './BlogPostPage.module.css'
@@ -108,6 +109,13 @@ export async function BlogPostPage({ slug }: BlogPostPageProps) {
       <Container>
         <article className={styles.article}>
           <div className={styles.content}>{renderSimpleMarkdown(post.body)}</div>
+
+          <ShareButtons
+            path={`/blog/${post.slug}`}
+            title={post.title}
+            text={post.excerpt}
+            className={styles.share}
+          />
 
           <aside className={styles.aside}>
             <p className={styles.asideTitle}>Нужен мастер на выезд?</p>

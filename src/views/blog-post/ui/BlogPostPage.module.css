@@ -178,6 +178,10 @@
   font-weight: 700;
 }
 
+.share {
+  padding-top: 0.35rem;
+}
+
 .aside {
   display: grid;
   gap: 0.65rem;
