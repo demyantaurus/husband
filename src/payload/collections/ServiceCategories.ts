@@ -1,7 +1,10 @@
 import type { CollectionConfig } from 'payload'
 
+import { CMS_TAGS } from '@/shared/api/cms-cache'
+
 import { anyone, authenticated } from '../access'
 import { slugField } from '../fields/slug'
+import { revalidateSiteCache } from '../hooks/revalidateSiteCache'
 
 export const ServiceCategories: CollectionConfig = {
   slug: 'service-categories',
@@ -19,6 +22,10 @@ export const ServiceCategories: CollectionConfig = {
     create: authenticated,
     update: authenticated,
     delete: authenticated,
+  },
+  hooks: {
+    afterChange: [revalidateSiteCache(CMS_TAGS.services)],
+    afterDelete: [revalidateSiteCache(CMS_TAGS.services)],
   },
   fields: [
     {

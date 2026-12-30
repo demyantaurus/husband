@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { notFound } from 'next/navigation'
 
 import { getPostBySlug } from '@/entities/post/api/getPosts'
@@ -14,6 +15,7 @@ import { AdaptiveImage } from '@/shared/ui/AdaptiveImage'
 import { BackLink } from '@/shared/ui/BackLink'
 import { Container } from '@/shared/ui/Container'
 import { JsonLd } from '@/shared/ui/JsonLd'
+import { LeadSectionSkeleton } from '@/shared/ui/PageSkeleton'
 import { ShareButtons } from '@/shared/ui/ShareButtons'
 import { LeadSection } from '@/widgets/lead-section'
 
@@ -127,7 +129,9 @@ export async function BlogPostPage({ slug }: BlogPostPageProps) {
         </article>
       </Container>
 
-      <LeadSection sourcePage={`/blog/${post.slug}`} title="Нужна помощь мастера?" />
+      <Suspense fallback={<LeadSectionSkeleton />}>
+        <LeadSection sourcePage={`/blog/${post.slug}`} title="Нужна помощь мастера?" />
+      </Suspense>
     </>
   )
 }

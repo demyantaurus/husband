@@ -22,6 +22,10 @@
   font-weight: 600;
 }
 
+.share {
+  margin-top: 1.15rem;
+}
+
 .tableWrap {
   padding-bottom: 2rem;
 }
@@ -71,4 +75,9 @@
 
 .empty {
   color: var(--color-ink-muted);
+}
+
+.noteSkeleton {
+  width: min(100%, 28rem);
+  margin-top: 0.85rem;
 }

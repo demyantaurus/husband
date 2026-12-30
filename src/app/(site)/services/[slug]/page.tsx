@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
 
 import { getServiceBySlug, getServices } from '@/entities/service/api/getServices'
 import { siteConfig } from '@/shared/config/site'
@@ -20,9 +21,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params
   const service = await getServiceBySlug(slug)
-  if (!service) {
-    return { title: 'Услуга не найдена' }
-  }
+  if (!service) notFound()
 
   const title = service.seo?.title || service.title
   const description = service.seo?.description || service.shortDescription

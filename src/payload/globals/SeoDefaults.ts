@@ -1,6 +1,9 @@
 import type { GlobalConfig } from 'payload'
 
+import { CMS_TAGS } from '@/shared/api/cms-cache'
+
 import { authenticated } from '../access'
+import { revalidateSiteCache } from '../hooks/revalidateSiteCache'
 
 export const SeoDefaults: GlobalConfig = {
   slug: 'seo-defaults',
@@ -11,6 +14,9 @@ export const SeoDefaults: GlobalConfig = {
   access: {
     read: () => true,
     update: authenticated,
+  },
+  hooks: {
+    afterChange: [revalidateSiteCache(CMS_TAGS.seo)],
   },
   fields: [
     {

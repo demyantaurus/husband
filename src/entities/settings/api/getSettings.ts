@@ -1,5 +1,6 @@
 import { cache } from "react";
 
+import { cmsCache, CMS_TAGS } from "@/shared/api/cms-cache";
 import { withMinOrder } from "@/shared/api/minOrder";
 import { getPayloadClient } from "@/shared/api/payload";
 import { applyMinOrder, MIN_VISIT_MINSK_BYN, resolveMinOrder } from "@/shared/config/pricing";
@@ -111,37 +112,49 @@ export const defaultHome = {
   },
 };
 
+async function loadSiteSettings() {
+  const payload = await getPayloadClient();
+  const settings = await payload.findGlobal({ slug: "site-settings" });
+  const minOrderPrice = resolveMinOrder(settings.minOrderPrice);
+  return {
+    ...settings,
+    minOrderPrice,
+    serviceArea: settings.serviceArea
+      ? applyMinOrder(settings.serviceArea, minOrderPrice)
+      : settings.serviceArea,
+  };
+}
+
 export const getSiteSettings = cache(async () => {
   try {
-    const payload = await getPayloadClient();
-    const settings = await payload.findGlobal({ slug: "site-settings" });
-    const minOrderPrice = resolveMinOrder(settings.minOrderPrice);
-    return {
-      ...settings,
-      minOrderPrice,
-      serviceArea: settings.serviceArea
-        ? applyMinOrder(settings.serviceArea, minOrderPrice)
-        : settings.serviceArea,
-    };
+    return await cmsCache(loadSiteSettings, ["site-settings"], [CMS_TAGS.settings]);
   } catch {
     return defaultSiteSettings;
   }
 });
 
-export async function getSeoDefaults() {
+async function loadSeoDefaults() {
+  const payload = await getPayloadClient();
+  return await withMinOrder(await payload.findGlobal({ slug: "seo-defaults" }));
+}
+
+export const getSeoDefaults = cache(async () => {
   try {
-    const payload = await getPayloadClient();
-    return await withMinOrder(await payload.findGlobal({ slug: "seo-defaults" }));
+    return await cmsCache(loadSeoDefaults, ["seo-defaults"], [CMS_TAGS.seo, CMS_TAGS.settings]);
   } catch {
     return withMinOrder(defaultSeo);
   }
+});
+
+async function loadHomeContent() {
+  const payload = await getPayloadClient();
+  return await withMinOrder(await payload.findGlobal({ slug: "home-content", depth: 2 }));
 }
 
-export async function getHomeContent() {
+export const getHomeContent = cache(async () => {
   try {
-    const payload = await getPayloadClient();
-    return await withMinOrder(await payload.findGlobal({ slug: "home-content", depth: 2 }));
+    return await cmsCache(loadHomeContent, ["home-content"], [CMS_TAGS.home, CMS_TAGS.settings]);
   } catch {
     return withMinOrder(defaultHome);
   }
-}
+});

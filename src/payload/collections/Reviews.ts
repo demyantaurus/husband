@@ -6,8 +6,11 @@ import {
 } from '@/entities/customer/api/upsertCustomer'
 import { normalizeByPhone } from '@/shared/lib/phone-by'
 
+import { CMS_TAGS } from '@/shared/api/cms-cache'
+
 import { authenticated, publishedOnly } from '../access'
 import { notifyReviewTelegramHook } from '../hooks/notifyReviewTelegram'
+import { revalidateSiteCache } from '../hooks/revalidateSiteCache'
 
 const syncReviewCustomerBeforeChange: CollectionBeforeChangeHook = async ({ data, req }) => {
   if (!data?.phone) return data
@@ -76,7 +79,9 @@ export const Reviews: CollectionConfig = {
         if (args.context?.skipTelegramHook) return args.doc
         return notifyReviewTelegramHook(args)
       },
+      revalidateSiteCache(CMS_TAGS.reviews),
     ],
+    afterDelete: [revalidateSiteCache(CMS_TAGS.reviews)],
   },
   fields: [
     {

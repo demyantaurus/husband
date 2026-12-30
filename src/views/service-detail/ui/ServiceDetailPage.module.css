@@ -3,6 +3,11 @@
 }
 
 .toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.85rem 1.25rem;
   margin-bottom: 1rem;
 }
 
@@ -90,6 +95,10 @@
   line-height: 1.5;
 }
 
+.share {
+  margin: 0;
+}
+
 .price {
   font-family: var(--font-display);
   font-weight: 800;
@@ -98,6 +107,11 @@
 }
 
 .minNote {
+  margin: 0 0 0.85rem;
+}
+
+.noteSkeleton {
+  width: min(100%, 22rem);
   margin: 0 0 0.85rem;
 }
 
@@ -111,8 +125,4 @@
   margin-top: 1.75rem;
   padding-top: 1.5rem;
   border-top: 1px solid var(--color-line);
-}
-
-.share {
-  margin-top: 1.5rem;
 }

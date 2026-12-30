@@ -1,6 +1,9 @@
 import type { CollectionConfig } from 'payload'
 
+import { CMS_TAGS } from '@/shared/api/cms-cache'
+
 import { authenticated, publishedOnly } from '../access'
+import { revalidateSiteCache } from '../hooks/revalidateSiteCache'
 
 export const Announcements: CollectionConfig = {
   slug: 'announcements',
@@ -20,6 +23,10 @@ export const Announcements: CollectionConfig = {
     create: authenticated,
     update: authenticated,
     delete: authenticated,
+  },
+  hooks: {
+    afterChange: [revalidateSiteCache(CMS_TAGS.announcements)],
+    afterDelete: [revalidateSiteCache(CMS_TAGS.announcements)],
   },
   fields: [
     {

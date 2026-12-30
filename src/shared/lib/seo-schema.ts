@@ -9,6 +9,68 @@ type LocalBusinessInput = {
   ratingValue?: number | null
   reviewCount?: number | null
   minOrderPrice?: number | null
+  workHours?: string | null
+  sameAs?: string[] | null
+}
+
+type SettingsLike = {
+  phone?: string | null
+  phoneHref?: string | null
+  email?: string | null
+  address?: string | null
+  serviceArea?: string | null
+  minOrderPrice?: number | null
+  workHours?: string | null
+  telegram?: string | null
+  whatsapp?: string | null
+}
+
+function telegramHref(value: string): string {
+  if (/^https?:\/\//i.test(value)) return value
+  return `https://t.me/${value.replace(/^@/, '')}`
+}
+
+export function sameAsFromSettings(settings: SettingsLike): string[] {
+  const links: string[] = []
+  if (settings.telegram?.trim()) links.push(telegramHref(settings.telegram.trim()))
+  if (settings.whatsapp?.trim() && /^https?:\/\//i.test(settings.whatsapp.trim())) {
+    links.push(settings.whatsapp.trim())
+  }
+  return links
+}
+
+export function localBusinessInputFromSettings(
+  settings: SettingsLike,
+  stats?: { average?: number | null; count?: number | null },
+): LocalBusinessInput {
+  return {
+    phone: settings.phoneHref || settings.phone,
+    email: settings.email,
+    address: settings.address,
+    areaServed: settings.serviceArea,
+    minOrderPrice: settings.minOrderPrice,
+    workHours: settings.workHours,
+    sameAs: sameAsFromSettings(settings),
+    ratingValue: stats?.average,
+    reviewCount: stats?.count || null,
+  }
+}
+
+function openingHoursFromWorkHours(workHours?: string | null) {
+  if (!workHours?.trim()) return null
+  const match = workHours.match(/(\d{1,2}):(\d{2})\s*[–-]\s*(\d{1,2}):(\d{2})/)
+  if (!match) return { text: workHours.trim() }
+
+  const opens = `${match[1].padStart(2, '0')}:${match[2]}`
+  const closes = `${match[3].padStart(2, '0')}:${match[4]}`
+  const allWeek = /пн\s*[–-]\s*вс/i.test(workHours)
+
+  return {
+    text: allWeek ? `Mo-Su ${opens}-${closes}` : workHours.trim(),
+    opens,
+    closes,
+    allWeek,
+  }
 }
 
 export function buildOrganizationSchema(minOrderPrice?: number | null) {
@@ -60,6 +122,7 @@ export function buildLocalBusinessSchema(input: LocalBusinessInput = {}) {
 
   if (input.phone) schema.telephone = input.phone
   if (input.email) schema.email = input.email
+  if (input.sameAs && input.sameAs.length > 0) schema.sameAs = input.sameAs
   if (input.address) {
     schema.address = {
       '@type': 'PostalAddress',
@@ -81,6 +144,26 @@ export function buildLocalBusinessSchema(input: LocalBusinessInput = {}) {
       input.areaServed,
     ]
   }
+
+  const hours = openingHoursFromWorkHours(input.workHours)
+  if (hours?.text) schema.openingHours = hours.text
+  if (hours && 'opens' in hours && hours.allWeek) {
+    schema.openingHoursSpecification = {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: [
+        'Monday',
+        'Tuesday',
+        'Wednesday',
+        'Thursday',
+        'Friday',
+        'Saturday',
+        'Sunday',
+      ],
+      opens: hours.opens,
+      closes: hours.closes,
+    }
+  }
+
   if (input.ratingValue && input.reviewCount) {
     schema.aggregateRating = {
       '@type': 'AggregateRating',
@@ -135,6 +218,32 @@ export function buildServiceSchema(input: {
       { '@type': 'City', name: 'Минск' },
       { '@type': 'AdministrativeArea', name: 'Минский район' },
     ],
+  }
+}
+
+export function buildServiceListSchema(
+  services: Array<{ name: string; path: string; priceFrom: number }>,
+) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: `Услуги – ${siteConfig.name}`,
+    itemListElement: services.map((service, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: service.name,
+      url: `${siteConfig.url}${service.path}`,
+      item: {
+        '@type': 'Service',
+        name: service.name,
+        url: `${siteConfig.url}${service.path}`,
+        offers: {
+          '@type': 'Offer',
+          priceCurrency: 'BYN',
+          price: String(service.priceFrom),
+        },
+      },
+    })),
   }
 }
 

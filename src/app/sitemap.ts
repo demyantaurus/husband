@@ -4,6 +4,8 @@ import { getPosts } from '@/entities/post/api/getPosts'
 import { getServices } from '@/entities/service/api/getServices'
 import { siteConfig } from '@/shared/config/site'
 
+export const revalidate = 60
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes: MetadataRoute.Sitemap = [
     '',

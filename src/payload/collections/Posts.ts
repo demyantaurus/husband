@@ -1,8 +1,11 @@
 import type { CollectionConfig } from 'payload'
 
+import { CMS_TAGS } from '@/shared/api/cms-cache'
+
 import { authenticated, publishedOnly } from '../access'
 import { seoGroup } from '../fields/seo'
 import { slugField } from '../fields/slug'
+import { revalidateSiteCache } from '../hooks/revalidateSiteCache'
 
 export const Posts: CollectionConfig = {
   slug: 'posts',
@@ -21,6 +24,10 @@ export const Posts: CollectionConfig = {
     create: authenticated,
     update: authenticated,
     delete: authenticated,
+  },
+  hooks: {
+    afterChange: [revalidateSiteCache(CMS_TAGS.posts)],
+    afterDelete: [revalidateSiteCache(CMS_TAGS.posts)],
   },
   fields: [
     {

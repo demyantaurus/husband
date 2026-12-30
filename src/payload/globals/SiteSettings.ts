@@ -1,6 +1,9 @@
 import type { GlobalConfig } from 'payload'
 
+import { CMS_TAGS } from '@/shared/api/cms-cache'
+
 import { authenticated } from '../access'
+import { revalidateSiteCache } from '../hooks/revalidateSiteCache'
 
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
@@ -11,6 +14,9 @@ export const SiteSettings: GlobalConfig = {
   access: {
     read: () => true,
     update: authenticated,
+  },
+  hooks: {
+    afterChange: [revalidateSiteCache(CMS_TAGS.settings)],
   },
   fields: [
     {

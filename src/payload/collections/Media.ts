@@ -1,5 +1,9 @@
 import type { CollectionConfig } from 'payload'
 
+import { CMS_TAGS } from '@/shared/api/cms-cache'
+
+import { revalidateSiteCache } from '../hooks/revalidateSiteCache'
+
 export const Media: CollectionConfig = {
   slug: 'media',
   labels: {
@@ -12,6 +16,14 @@ export const Media: CollectionConfig = {
   },
   access: {
     read: () => true,
+  },
+  hooks: {
+    afterChange: [
+      revalidateSiteCache(CMS_TAGS.services, CMS_TAGS.home, CMS_TAGS.posts, CMS_TAGS.seo),
+    ],
+    afterDelete: [
+      revalidateSiteCache(CMS_TAGS.services, CMS_TAGS.home, CMS_TAGS.posts, CMS_TAGS.seo),
+    ],
   },
   upload: {
     staticDir: 'media',

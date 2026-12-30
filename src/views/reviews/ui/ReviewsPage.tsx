@@ -1,18 +1,22 @@
+import { Suspense } from 'react'
+
 import { getReviews, getReviewStats } from '@/entities/review/api/getReviews'
 import { getSiteSettings } from '@/entities/settings/api/getSettings'
 import {
   buildLocalBusinessSchema,
   buildReviewsSchema,
+  localBusinessInputFromSettings,
 } from '@/shared/lib/seo-schema'
 import { Container } from '@/shared/ui/Container'
 import { JsonLd } from '@/shared/ui/JsonLd'
+import { LeadSectionSkeleton, ReviewsSkeleton } from '@/shared/ui/PageSkeleton'
 import { ShareButtons } from '@/shared/ui/ShareButtons'
 import { LeadSection } from '@/widgets/lead-section'
 import { ReviewsList } from '@/widgets/reviews-list'
 
 import styles from './ReviewsPage.module.css'
 
-export async function ReviewsPage() {
+async function ReviewsContent() {
   const [reviews, settings, reviewStats] = await Promise.all([
     getReviews(24),
     getSiteSettings(),
@@ -30,18 +34,27 @@ export async function ReviewsPage() {
   return (
     <>
       <JsonLd
-        data={buildLocalBusinessSchema({
-          phone: settings.phoneHref || settings.phone,
-          email: settings.email,
-          address: settings.address,
-          areaServed: settings.serviceArea,
-          minOrderPrice: settings.minOrderPrice,
-          ratingValue: reviewStats.average,
-          reviewCount: reviewStats.count || null,
-        })}
+        data={buildLocalBusinessSchema(
+          localBusinessInputFromSettings(settings, {
+            average: reviewStats.average,
+            count: reviewStats.count,
+          }),
+        )}
       />
       {reviewItems.length > 0 ? <JsonLd data={buildReviewsSchema(reviewItems)} /> : null}
+      <ReviewsList
+        reviews={reviewItems}
+        title="Все отзывы"
+        id="all-reviews"
+        sourcePage="/reviews"
+      />
+    </>
+  )
+}
 
+export function ReviewsPage() {
+  return (
+    <>
       <div className={styles.intro}>
         <Container>
           <h1>Отзывы</h1>
@@ -54,13 +67,12 @@ export async function ReviewsPage() {
           />
         </Container>
       </div>
-      <ReviewsList
-        reviews={reviewItems}
-        title="Все отзывы"
-        id="all-reviews"
-        sourcePage="/reviews"
-      />
-      <LeadSection sourcePage="/reviews" />
+      <Suspense fallback={<ReviewsSkeleton />}>
+        <ReviewsContent />
+      </Suspense>
+      <Suspense fallback={<LeadSectionSkeleton />}>
+        <LeadSection sourcePage="/reviews" />
+      </Suspense>
     </>
   )
 }

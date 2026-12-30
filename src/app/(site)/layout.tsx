@@ -29,7 +29,7 @@ import { TopBar } from '@/widgets/top-bar'
 import '@/shared/styles/globals.css'
 import styles from './layout.module.css'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 60
 
 export const viewport: Viewport = {
   themeColor: '#17222A',
@@ -71,6 +71,11 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     description,
     keywords,
+    alternates: {
+      types: {
+        'text/plain': '/llms.txt',
+      },
+    },
     openGraph: {
       type: 'website',
       locale: siteConfig.locale,
@@ -98,6 +103,9 @@ export async function generateMetadata(): Promise<Metadata> {
         'max-snippet': -1,
         'max-video-preview': -1,
       },
+    },
+    other: {
+      'llms-txt': `${siteConfig.url}/llms.txt`,
     },
     icons: {
       icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }],

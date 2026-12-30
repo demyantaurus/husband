@@ -60,10 +60,15 @@ const nextConfig: NextConfig = {
           { key: 'Cache-Control', value: 'no-cache, no-store, must-revalidate' },
         ],
       },
+      {
+        source: '/:path*',
+        headers: [{ key: 'Link', value: '</llms.txt>; rel="describedby"; type="text/plain"' }],
+      },
     ]
   },
   experimental: {
     optimizePackageImports: ['swiper'],
+    globalNotFound: true,
   },
   images: {
     formats: ['image/avif', 'image/webp'],

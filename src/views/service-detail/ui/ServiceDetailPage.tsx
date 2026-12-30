@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
@@ -12,8 +13,10 @@ import { BackLink } from '@/shared/ui/BackLink'
 import { Container } from '@/shared/ui/Container'
 import { JsonLd } from '@/shared/ui/JsonLd'
 import { MinVisitNote } from '@/shared/ui/MinVisitNote'
+import { LeadSectionSkeleton } from '@/shared/ui/PageSkeleton'
 import { RichText } from '@/shared/ui/RichText'
 import { ShareButtons } from '@/shared/ui/ShareButtons'
+import { Skeleton } from '@/shared/ui/Skeleton'
 import { LeadSection } from '@/widgets/lead-section'
 
 import { galleryItems } from '../lib/galleryItems'
@@ -56,6 +59,12 @@ export async function ServiceDetailPage({ slug }: ServiceDetailPageProps) {
       <article className={styles.root}>
         <Container className={styles.toolbar}>
           <BackLink href="/services" />
+          <ShareButtons
+            path={path}
+            title={service.title}
+            text={service.shortDescription}
+            className={styles.share}
+          />
         </Container>
         <Container className={styles.layout}>
           <div className={styles.mediaCol}>
@@ -99,7 +108,9 @@ export async function ServiceDetailPage({ slug }: ServiceDetailPageProps) {
             <h1>{service.title}</h1>
             <p className={styles.short}>{service.shortDescription}</p>
             <p className={styles.price}>{formatPriceFrom(service.priceFrom)}</p>
-            <MinVisitNote className={styles.minNote} />
+            <Suspense fallback={<Skeleton className={styles.noteSkeleton} variant="line" />}>
+              <MinVisitNote className={styles.minNote} />
+            </Suspense>
             {service.duration ? <p className={styles.meta}>Срок: {service.duration}</p> : null}
             <OpenLeadButton
               serviceId={String(service.id)}
@@ -114,23 +125,18 @@ export async function ServiceDetailPage({ slug }: ServiceDetailPageProps) {
                 <RichText data={service.description} />
               </div>
             ) : null}
-
-            <ShareButtons
-              path={path}
-              title={service.title}
-              text={service.shortDescription}
-              className={styles.share}
-            />
           </div>
         </Container>
       </article>
-      <LeadSection
-        title={`Заказать: ${service.title}`}
-        lead="Услуга уже выбрана — осталось оставить контакты. Цену и объём уточним до выезда."
-        sourcePage={path}
-        serviceId={String(service.id)}
-        serviceTitle={service.title}
-      />
+      <Suspense fallback={<LeadSectionSkeleton />}>
+        <LeadSection
+          title={`Заказать: ${service.title}`}
+          lead="Услуга уже выбрана — осталось оставить контакты. Цену и объём уточним до выезда."
+          sourcePage={path}
+          serviceId={String(service.id)}
+          serviceTitle={service.title}
+        />
+      </Suspense>
     </>
   )
 }
