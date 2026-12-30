@@ -25,12 +25,11 @@ export function BellIcon() {
 }
 
 export function PushToggle() {
-  const { state, busy, error, enable, disable } = usePush()
+  const { state, busy, error, enable } = usePush()
   const [hint, setHint] = useState(false)
 
-  if (state === 'loading' || state === 'unsupported') return null
+  if (state === 'loading' || state === 'unsupported' || state === 'on') return null
 
-  const on = state === 'on'
   const blocked = state === 'denied' || state === 'ios-install'
   const message =
     error ||
@@ -46,20 +45,17 @@ export function PushToggle() {
         type="button"
         className={styles.toggleButton}
         role={blocked ? undefined : 'switch'}
-        aria-checked={blocked ? undefined : on}
+        aria-checked={blocked ? undefined : false}
         aria-expanded={blocked ? hint : undefined}
         disabled={busy}
         onClick={() => {
           if (blocked) setHint((value) => !value)
-          else if (on) void disable()
           else void enable()
         }}
       >
         <BellIcon />
-        <span className={styles.toggleLabel}>
-          {on ? 'Уведомления включены' : 'Уведомления об акциях'}
-        </span>
-        {blocked ? null : <span className={styles.switch} data-on={on || undefined} aria-hidden="true" />}
+        <span className={styles.toggleLabel}>Уведомления об акциях</span>
+        {blocked ? null : <span className={styles.switch} aria-hidden="true" />}
       </button>
       {message ? (
         <p className={styles.message} role="status">

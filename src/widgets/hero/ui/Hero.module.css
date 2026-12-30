@@ -225,6 +225,10 @@
   align-items: stretch;
 }
 
+.share {
+  margin-top: 1.05rem;
+}
+
 .actions :global(button) {
   min-height: 3.15rem;
   padding-inline: 1.35rem;

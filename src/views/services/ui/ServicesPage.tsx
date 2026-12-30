@@ -1,24 +1,26 @@
-import { Suspense } from 'react'
+import { Suspense } from "react";
 
-import { getServices } from '@/entities/service/api/getServices'
-import { mapServiceCard } from '@/entities/service/lib/mapService'
-import { buildServiceListSchema } from '@/shared/lib/seo-schema'
-import { Container } from '@/shared/ui/Container'
-import { JsonLd } from '@/shared/ui/JsonLd'
-import { MinVisitNote } from '@/shared/ui/MinVisitNote'
-import { LeadSectionSkeleton, ServicesGridSkeleton } from '@/shared/ui/PageSkeleton'
-import { ShareButtons } from '@/shared/ui/ShareButtons'
-import { Skeleton } from '@/shared/ui/Skeleton'
-import { LeadSection } from '@/widgets/lead-section'
-import { ServicesGrid } from '@/widgets/services-grid'
+import { getServices } from "@/entities/service/api/getServices";
+import { mapServiceCard } from "@/entities/service/lib/mapService";
+import { buildServiceListSchema } from "@/shared/lib/seo-schema";
+import { Container } from "@/shared/ui/Container";
+import { JsonLd } from "@/shared/ui/JsonLd";
+import { MinVisitNote } from "@/shared/ui/MinVisitNote";
+import {
+  LeadSectionSkeleton,
+  ServicesGridSkeleton,
+} from "@/shared/ui/PageSkeleton";
+import { Skeleton } from "@/shared/ui/Skeleton";
+import { LeadSection } from "@/widgets/lead-section";
+import { ServicesGrid } from "@/widgets/services-grid";
 
-import styles from './ServicesPage.module.css'
+import styles from "./ServicesPage.module.css";
 
-const ABOVE_FOLD_SERVICES = 6
+const ABOVE_FOLD_SERVICES = 6;
 
 async function ServicesSchema() {
-  const services = await getServices()
-  if (services.length === 0) return null
+  const services = await getServices();
+  if (services.length === 0) return null;
 
   return (
     <JsonLd
@@ -30,11 +32,11 @@ async function ServicesSchema() {
         })),
       )}
     />
-  )
+  );
 }
 
 async function ServicesCatalogAbove() {
-  const services = await getServices(ABOVE_FOLD_SERVICES)
+  const services = await getServices(ABOVE_FOLD_SERVICES);
 
   return (
     <ServicesGrid
@@ -43,13 +45,13 @@ async function ServicesCatalogAbove() {
       lead="Выберите задачу или оставьте заявку – подскажем, что нужно для работы."
       id="catalog"
     />
-  )
+  );
 }
 
 async function ServicesCatalogRest() {
-  const services = await getServices()
-  const rest = services.slice(ABOVE_FOLD_SERVICES)
-  if (rest.length === 0) return null
+  const services = await getServices();
+  const rest = services.slice(ABOVE_FOLD_SERVICES);
+  if (rest.length === 0) return null;
 
   return (
     <ServicesGrid
@@ -58,7 +60,7 @@ async function ServicesCatalogRest() {
       lead=""
       id="catalog-more"
     />
-  )
+  );
 }
 
 export function ServicesPage() {
@@ -70,16 +72,16 @@ export function ServicesPage() {
       <div className={styles.intro}>
         <Container>
           <h1>Услуги</h1>
-          <p>Выездной мастер: сантехника, электрика, мебель и мелкий бытовой ремонт.</p>
-          <Suspense fallback={<Skeleton className={styles.noteSkeleton} variant="line" />}>
+          <p>
+            Выездной мастер: Бытовой ремонт, электрика, мебель и другие работы.
+          </p>
+          <Suspense
+            fallback={
+              <Skeleton className={styles.noteSkeleton} variant="line" />
+            }
+          >
             <MinVisitNote />
           </Suspense>
-          <ShareButtons
-            path="/services"
-            title="Услуги мастера на час в Минске"
-            text="Выездной мастер: сантехника, электрика, мебель и мелкий бытовой ремонт."
-            className={styles.share}
-          />
         </Container>
       </div>
       <Suspense fallback={<ServicesGridSkeleton count={ABOVE_FOLD_SERVICES} />}>
@@ -92,5 +94,5 @@ export function ServicesPage() {
         <LeadSection sourcePage="/services" />
       </Suspense>
     </>
-  )
+  );
 }

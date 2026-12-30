@@ -63,6 +63,8 @@ export async function ServiceDetailPage({ slug }: ServiceDetailPageProps) {
             path={path}
             title={service.title}
             text={service.shortDescription}
+            align="end"
+            compact
             className={styles.share}
           />
         </Container>

@@ -7,6 +7,7 @@ import { siteConfig } from '@/shared/config/site'
 import { type MediaLike } from '@/shared/lib/media'
 import { AdaptiveImage } from '@/shared/ui/AdaptiveImage'
 import { Container } from '@/shared/ui/Container'
+import { ShareButtons } from '@/shared/ui/ShareButtons'
 import styles from './Hero.module.css'
 import { HeroHammer } from './HeroHammer'
 
@@ -142,6 +143,14 @@ export function Hero({
               </a>
             )}
           </div>
+
+          <ShareButtons
+            path="/"
+            title={title || siteConfig.name}
+            text={lead}
+            tone="dark"
+            className={styles.share}
+          />
         </div>
       </Container>
     </section>

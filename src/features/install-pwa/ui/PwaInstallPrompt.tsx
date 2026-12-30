@@ -4,6 +4,7 @@ import Image from 'next/image'
 import { useCallback, useEffect, useId, useState } from 'react'
 
 import {
+  hasInstalledPwa,
   isIos,
   isPwaMode,
   PWA_DISCOUNT_PERCENT,
@@ -18,8 +19,6 @@ import styles from './PwaInstallPrompt.module.css'
 
 const SHOW_DELAY_MS = 4000
 const TAPE_MARKS = Array.from({ length: 14 }, (_, index) => index + 1)
-
-type RelatedApp = { platform: string }
 
 function readFlag(storage: 'local' | 'session', key: string): boolean {
   try {
@@ -37,17 +36,24 @@ function writeFlag(storage: 'local' | 'session', key: string) {
   }
 }
 
-async function hasInstalledApp(): Promise<boolean> {
-  const nav = navigator as Navigator & {
-    getInstalledRelatedApps?: () => Promise<RelatedApp[]>
+function relatedAppsApiAvailable(): boolean {
+  return typeof navigator !== 'undefined' && 'getInstalledRelatedApps' in navigator
+}
+
+async function alreadyInstalled(): Promise<boolean> {
+  if (await hasInstalledPwa()) {
+    writeFlag('local', PWA_INSTALLED_KEY)
+    return true
   }
-  if (!nav.getInstalledRelatedApps) return false
-  try {
-    const apps = await nav.getInstalledRelatedApps()
-    return apps.some((app) => app.platform === 'webapp')
-  } catch {
+  if (relatedAppsApiAvailable()) {
+    try {
+      localStorage.removeItem(PWA_INSTALLED_KEY)
+    } catch {
+      /* storage unavailable */
+    }
     return false
   }
+  return readFlag('local', PWA_INSTALLED_KEY)
 }
 
 export function PwaInstallPrompt() {
@@ -65,35 +71,45 @@ export function PwaInstallPrompt() {
     let cancelled = false
     let delayDone = false
 
+    const hideIfInstalled = async () => {
+      if (!(await alreadyInstalled())) return false
+      cancelled = true
+      setMode(null)
+      return true
+    }
+
     const tryShow = () => {
       if (cancelled || !delayDone) return
-      if (readFlag('local', PWA_INSTALLED_KEY) || readFlag('session', PWA_DISMISSED_KEY)) return
-      if (window.__pwaPrompt) setMode('native')
-      else if (isIos()) setMode('ios')
+      if (readFlag('session', PWA_DISMISSED_KEY)) return
+      void hideIfInstalled().then((installed) => {
+        if (cancelled || installed) return
+        if (window.__pwaPrompt) setMode('native')
+        else if (isIos()) setMode('ios')
+      })
     }
 
     const onInstalled = () => {
       cancelled = true
+      writeFlag('local', PWA_INSTALLED_KEY)
       setMode(null)
     }
 
     const timer = window.setTimeout(async () => {
-      if (await hasInstalledApp()) {
-        writeFlag('local', PWA_INSTALLED_KEY)
-        return
-      }
+      if (await hideIfInstalled()) return
       delayDone = true
       tryShow()
     }, SHOW_DELAY_MS)
 
     window.addEventListener(PWA_PROMPT_EVENT, tryShow)
     window.addEventListener(PWA_INSTALLED_EVENT, onInstalled)
+    window.addEventListener('focus', tryShow)
 
     return () => {
       cancelled = true
       window.clearTimeout(timer)
       window.removeEventListener(PWA_PROMPT_EVENT, tryShow)
       window.removeEventListener(PWA_INSTALLED_EVENT, onInstalled)
+      window.removeEventListener('focus', tryShow)
     }
   }, [])
 

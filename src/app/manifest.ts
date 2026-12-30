@@ -1,11 +1,25 @@
 import type { MetadataRoute } from 'next'
+import { headers } from 'next/headers'
 
 import { withMinOrder } from '@/shared/api/minOrder'
 import { siteConfig } from '@/shared/config/site'
 
 export const dynamic = 'force-dynamic'
 
+async function manifestOrigin(): Promise<string> {
+  const headerStore = await headers()
+  const host =
+    headerStore.get('x-forwarded-host')?.split(',')[0]?.trim() || headerStore.get('host')?.trim()
+  if (!host) return siteConfig.url.replace(/\/$/, '')
+  const forwarded = headerStore.get('x-forwarded-proto')?.split(',')[0]?.trim()
+  const proto =
+    forwarded || (host.startsWith('localhost') || host.startsWith('127.') ? 'http' : 'https')
+  return `${proto}://${host}`
+}
+
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const origin = await manifestOrigin()
+
   return {
     id: '/',
     name: siteConfig.name,
@@ -32,9 +46,7 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
       { name: 'Услуги', url: '/services' },
       { name: 'Цены', url: '/prices' },
     ],
-    related_applications: [
-      { platform: 'webapp', url: `${siteConfig.url.replace(/\/$/, '')}/manifest.webmanifest` },
-    ],
+    related_applications: [{ platform: 'webapp', url: `${origin}/manifest.webmanifest` }],
     prefer_related_applications: false,
   }
 }

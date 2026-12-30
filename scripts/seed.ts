@@ -18,10 +18,10 @@ async function seed() {
 
   const categories = await Promise.all(
     [
-      { title: "Сантехника", slug: "santehnika", order: 1 },
-      { title: "Электрика", slug: "elektrika", order: 2 },
-      { title: "Мебель", slug: "mebel", order: 3 },
-      { title: "Мелкий быт", slug: "muzh-na-chas", order: 4 },
+      { title: "Электрика", slug: "elektrika", order: 1 },
+      { title: "Мебель", slug: "mebel", order: 2 },
+      { title: "Мелкий быт", slug: "muzh-na-chas", order: 3 },
+      { title: "Сантехника", slug: "santehnika", order: 4 },
     ].map((item) =>
       payload.create({
         collection: "service-categories",
@@ -160,7 +160,7 @@ async function seed() {
     {
       question: "Сколько стоит выезд?",
       answer:
-        'Минимальная стоимость выезда по г. Минску — 50 руб., по Минскому району уточняйте индивидуально. Также при необходимости оговаривается поездка в магазин за материалами. Итог по объёму работ согласуем до старта.',
+        "Минимальная стоимость выезда по г. Минску — 50 руб., по Минскому району уточняйте индивидуально. Также при необходимости оговаривается поездка в магазин за материалами. Итог по объёму работ согласуем до старта.",
       order: 1,
     },
     {

@@ -3,12 +3,12 @@ import { Skeleton, SkeletonStatus } from '@/shared/ui/Skeleton'
 
 import styles from './PageSkeleton.module.css'
 
-function ShareSkeleton() {
+function ShareSkeleton({ compact = false }: { compact?: boolean }) {
   return (
     <div className={styles.share} aria-hidden="true">
-      <Skeleton className={styles.shareLabel} variant="line" />
+      {compact ? null : <Skeleton className={styles.shareLabel} variant="line" />}
       <div className={styles.shareRow}>
-        {Array.from({ length: 6 }, (_, index) => (
+        {Array.from({ length: compact ? 5 : 6 }, (_, index) => (
           <Skeleton key={index} className={styles.shareBtn} variant="block" />
         ))}
       </div>
@@ -204,6 +204,14 @@ export function HomeHeroSkeleton() {
           <Skeleton className={styles.heroCta} variant="block" />
           <Skeleton className={styles.heroCall} variant="block" />
         </div>
+        <div className={styles.heroShare}>
+          <Skeleton className={styles.shareLabel} variant="line" />
+          <div className={styles.shareRow}>
+            {Array.from({ length: 5 }, (_, index) => (
+              <Skeleton key={index} className={styles.shareBtn} variant="block" />
+            ))}
+          </div>
+        </div>
       </Container>
     </SkeletonStatus>
   )
@@ -234,7 +242,7 @@ export function HomePageSkeleton() {
 export function CatalogPageSkeleton() {
   return (
     <>
-      <IntroSkeleton />
+      <IntroSkeleton withShare={false} />
       <ServicesGridSkeleton count={6} />
     </>
   )
@@ -254,7 +262,7 @@ export function ServiceDetailSkeleton() {
     <SkeletonStatus className={styles.detail}>
       <Container className={styles.toolbar}>
         <Skeleton className={styles.back} variant="block" />
-        <ShareSkeleton />
+        <ShareSkeleton compact />
       </Container>
       <Container className={styles.detailLayout}>
         <Skeleton className={styles.detailMedia} variant="media" />
@@ -334,7 +342,10 @@ export function BlogPostSkeleton() {
       <div className={styles.blogIntro}>
         <Container className={styles.postStage}>
           <div>
-            <Skeleton className={styles.back} variant="block" />
+            <div className={styles.toolbar}>
+              <Skeleton className={styles.back} variant="block" />
+              <ShareSkeleton compact />
+            </div>
             <Skeleton className={styles.blogTitle} variant="block" />
             <Skeleton className={styles.blogLead} variant="line" />
             <Skeleton className={styles.heroCta} variant="block" />

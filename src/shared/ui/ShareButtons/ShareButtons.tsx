@@ -20,6 +20,8 @@ type ShareButtonsProps = {
   title?: string
   text?: string | null
   tone?: 'light' | 'dark'
+  align?: 'start' | 'end'
+  compact?: boolean
   className?: string
 }
 
@@ -135,17 +137,15 @@ export function ShareButtons({
   title = siteConfig.name,
   text,
   tone = 'light',
+  align = 'start',
+  compact = false,
   className,
 }: ShareButtonsProps) {
   const pathname = usePathname()
   const statusId = useId()
   const nativeShare = useSyncExternalStore(subscribeNoop, canNativeShare, () => false)
   const sharePath = path || pathname || '/'
-  const origin = useSyncExternalStore(
-    subscribeNoop,
-    () => window.location.origin,
-    () => '',
-  )
+  const [origin, setOrigin] = useState('')
   const [copied, setCopied] = useState(false)
   const [copyError, setCopyError] = useState(false)
 
@@ -155,6 +155,10 @@ export function ShareButtons({
     title,
     text,
   })
+
+  useEffect(() => {
+    setOrigin(window.location.origin)
+  }, [])
 
   useEffect(() => {
     if (!copied && !copyError) return
@@ -184,8 +188,12 @@ export function ShareButtons({
   }
 
   return (
-    <div className={cn(styles.root, styles[tone], className)}>
-      <p className={styles.label}>Поделиться</p>
+    <div
+      className={cn(styles.root, styles[tone], styles[align], compact && styles.compact, className)}
+      role="group"
+      aria-label="Поделиться"
+    >
+      {compact ? null : <p className={styles.label}>Поделиться</p>}
       <ul className={styles.list}>
         {nativeShare ? (
           <li>
@@ -215,16 +223,33 @@ export function ShareButtons({
         <li>
           <button
             type="button"
-            className={styles.button}
+            className={cn(styles.button, copied && styles.buttonCopied)}
             onClick={onCopy}
             aria-label={copied ? 'Ссылка скопирована' : 'Скопировать ссылку'}
             aria-describedby={statusId}
           >
-            <ShareIcon network="copy" />
+            {copied ? (
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                <path
+                  d="M5 12.5 9.5 17 19 7.5"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            ) : (
+              <ShareIcon network="copy" />
+            )}
           </button>
         </li>
       </ul>
-      <p id={statusId} className={styles.status} aria-live="polite">
+      <p
+        id={statusId}
+        className={styles.status}
+        aria-live="polite"
+      >
         {copied
           ? 'Ссылка скопирована'
           : copyError

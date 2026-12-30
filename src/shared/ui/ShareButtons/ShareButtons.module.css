@@ -4,6 +4,55 @@
   justify-items: start;
 }
 
+.start {
+  justify-items: start;
+}
+
+.end {
+  justify-items: end;
+}
+
+.end .list {
+  justify-content: flex-end;
+}
+
+.end .status {
+  text-align: right;
+}
+
+.compact {
+  position: relative;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.compact .list {
+  flex-wrap: nowrap;
+}
+
+.compact .status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  min-height: 0;
+}
+
+.buttonCopied,
+.light .buttonCopied,
+.dark .buttonCopied,
+.buttonCopied:hover,
+.light .buttonCopied:hover,
+.dark .buttonCopied:hover {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
 .label {
   margin: 0;
   font-family: var(--font-display);

@@ -21,7 +21,6 @@ export const PWA_EARLY_SCRIPT = `(function(){
 window.addEventListener('beforeinstallprompt',function(e){
 e.preventDefault();
 window.__pwaPrompt=e;
-try{localStorage.removeItem('${PWA_INSTALLED_KEY}')}catch(_){}
 window.dispatchEvent(new Event('${PWA_PROMPT_EVENT}'));
 });
 window.addEventListener('appinstalled',function(){
@@ -45,6 +44,23 @@ export function subscribePwaMode(onChange: () => void): () => void {
   for (const query of queries) query.addEventListener('change', onChange)
   return () => {
     for (const query of queries) query.removeEventListener('change', onChange)
+  }
+}
+
+type RelatedApp = { platform?: string }
+
+/** True when this origin's web app is already installed. */
+export async function hasInstalledPwa(): Promise<boolean> {
+  if (isPwaMode()) return true
+  const nav = navigator as Navigator & {
+    getInstalledRelatedApps?: () => Promise<RelatedApp[]>
+  }
+  if (!nav.getInstalledRelatedApps) return false
+  try {
+    const apps = await nav.getInstalledRelatedApps()
+    return apps.some((app) => app.platform === 'webapp')
+  } catch {
+    return false
   }
 }
 

@@ -67,7 +67,18 @@ export async function BlogPostPage({ slug }: BlogPostPageProps) {
       <header className={styles.stage} data-has-cover={hasCover || undefined}>
         <Container className={styles.stageGrid}>
           <div className={styles.copy}>
-            <BackLink href="/blog" tone="dark" className={styles.back} />
+            <div className={styles.toolbar}>
+              <BackLink href="/blog" tone="dark" className={styles.back} />
+              <ShareButtons
+                path={`/blog/${post.slug}`}
+                title={post.title}
+                text={post.excerpt}
+                tone="dark"
+                align="end"
+                compact
+                className={styles.share}
+              />
+            </div>
 
             <p className={styles.meta}>
               <span className={styles.metaLabel}>Блог</span>
@@ -111,13 +122,6 @@ export async function BlogPostPage({ slug }: BlogPostPageProps) {
       <Container>
         <article className={styles.article}>
           <div className={styles.content}>{renderSimpleMarkdown(post.body)}</div>
-
-          <ShareButtons
-            path={`/blog/${post.slug}`}
-            title={post.title}
-            text={post.excerpt}
-            className={styles.share}
-          />
 
           <aside className={styles.aside}>
             <p className={styles.asideTitle}>Нужен мастер на выезд?</p>
